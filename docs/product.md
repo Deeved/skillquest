@@ -40,7 +40,7 @@ QA e PO usam critérios escritos. A adaptação deles a este formato não foi di
 ## Regras dos desafios (Decidido)
 As regras 3, 5, 7 e 8 foram revisadas em 28/11/2026 para o modelo de julgamento.
 
-1. **Aprovação:** cumprir todos os critérios obrigatórios. O resultado é "Aprovado", "Ajustar" ou "Revisão humana".
+1. **Aprovação:** cumprir todos os critérios obrigatórios. O resultado é "Aprovado", "Ajustar" ou "Revisão humana". "Revisão humana" indica que o caso aguarda a decisão de uma pessoa; o resultado final é "Aprovado" ou "Ajustar" (decidido em 28/11/2026, na revisão da T-05).
 2. **Prazo:** cada ciclo dura 2 semanas. Entregas atrasadas continuam aceitas até o fim do piloto.
 3. **Tentativas, dicas e assistente:** tentativas sem limite e 3 dicas liberadas uma a uma, sem reduzir a recompensa. O assistente aceita 2 perguntas por tentativa e no máximo 6 por pessoa em cada desafio, e fica indisponível quando o bloqueio de gasto é acionado.
 4. **Recompensa:** a aprovação registra a competência e libera um item de avatar, uma única vez.

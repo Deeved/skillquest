@@ -11,7 +11,7 @@ API e revisor em Go, web em Angular, PostgreSQL.
 ## Comandos (dentro do contêiner dev)
 - make setup    copia para a web as dependências instaladas na imagem, sem usar a rede
 - make dev      roda o setup e sobe a API (8080) e a web (4200)
-- make verify   formatação, análise, testes e build do gateway, da API, do revisor e da web
+- make verify   formatação, análise, testes e build do gateway, da API, do revisor e da web, e validação do contrato
 
 Dentro do contêiner, os servidores escutam em 0.0.0.0, nas portas 4200 (web) e 8080 (API). No computador, o gateway publica as portas só em 127.0.0.1 (veja README.md).
 
@@ -21,7 +21,7 @@ Dentro do contêiner, os servidores escutam em 0.0.0.0, nas portas 4200 (web) e 
 
 ## Fontes da verdade
 - Produto, regras e segurança: docs/
-- API: contracts/openapi.yaml (rascunho até a T-05; ainda descreve o envio em .zip)
+- API: contracts/openapi.yaml (modelo de julgamento; pontos sem decisão marcados com x-pending)
 - Banco: api/migrations/ (futuro; não altere migração já integrada)
 - Visual: web/design/tokens e docs/screens/ (futuros)
 

@@ -1,178 +1,1526 @@
-# RASCUNHO: rotas já listadas no plano. Corpos, respostas e CSRF são definidos na T-05.
+# Contrato da API do SkillQuest (T-05), no modelo de julgamento.
+# Pontos sem decisão: x-pending (docs/open-items.md). Propostas: x-proposal (docs/proposals.md).
+# Conferido no make verify por web/contract-check/. Exemplos apenas com dados fictícios.
 openapi: 3.1.0
 info:
   title: SkillQuest
-  version: 0.0.0-rascunho
+  version: 0.1.0
+  description: >-
+    API da plataforma. A resposta ao desafio é dada na tela, em cinco etapas, sem envio nem
+    execução de código. Toda chamada ao Claude parte do servidor. A API confere a permissão em
+    todo pedido.
+x-pending:
+  - text: Hospedagem.
+    ref: docs/open-items.md
+  - text: Se os temas entram na primeira versão e se a escolha fica na conta ou no aparelho.
+    ref: docs/open-items.md
 security:
   - session: []
 paths:
   /api/invitations/{token}/accept:
     parameters:
-      - name: token
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/InvitationToken'
     post:
-      summary: Cria a senha
-      x-used-by: Convidado
+      operationId: acceptInvitation
+      summary: Cria a senha a partir de um convite
+      description: >-
+        Abre a sessão (cookie) e devolve a conta. O token CSRF é obtido em seguida por
+        GET /api/session. A mensagem de convite inválido não diz se ele não existe, já foi usado
+        ou venceu.
+      x-used-by: [Sem sessão]
+      x-proposal:
+        - text: Convite aceito abre a sessão, no contrato da T-05
+          ref: docs/proposals.md
       security: []
+      requestBody:
+        $ref: '#/components/requestBodies/AcceptInvitation'
       responses:
         '201':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Senha criada e sessão aberta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
+        '404': { $ref: '#/components/responses/InvitationInvalid' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/PasswordRejected' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/session:
+    get:
+      operationId: getSession
+      summary: Traz a conta da sessão e o token CSRF
+      x-used-by: [Participante, Supervisão]
+      x-proposal:
+        - text: Proteção contra CSRF, no contrato da T-05
+          ref: docs/proposals.md
+      responses:
+        '200':
+          description: Sessão válida.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        default: { $ref: '#/components/responses/Internal' }
     post:
-      summary: Entra
-      x-used-by: Todos
+      operationId: createSession
+      summary: Entra com e-mail e senha
+      description: >-
+        A mesma mensagem vale para e-mail ou senha incorretos. Há limite de tentativas.
+      x-used-by: [Sem sessão]
       security: []
+      requestBody:
+        $ref: '#/components/requestBodies/CreateSession'
       responses:
         '201':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Sessão aberta (cookie) e token CSRF.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/InvalidCredentials' }
+        '403': { $ref: '#/components/responses/OriginRejected' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/TooManyLoginAttempts' }
+        default: { $ref: '#/components/responses/Internal' }
     delete:
+      operationId: deleteSession
       summary: Sai
-      x-used-by: Todos
+      x-used-by: [Participante, Supervisão]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
       responses:
         '204':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Sessão encerrada.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/CsrfInvalid' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/dashboard:
     get:
-      summary: Traz trilhas e desafio atual
-      x-used-by: Participante
+      operationId: getDashboard
+      summary: Traz as trilhas da pessoa e o desafio atual de cada uma
+      x-used-by: [Participante]
+      x-pending:
+        - text: 'Tela de trilhas, regras e rota de inscrição na API (proposta: construir com as demais trilhas).'
+          ref: docs/open-items.md
+        - text: Cronograma.
+          ref: docs/open-items.md
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/challenges/{id}:
+          description: Painel.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dashboard' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/challenges/{challengeId}:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/ChallengeId'
     get:
-      summary: Traz cenário, critérios e dicas já liberadas
-      x-used-by: Participante
+      operationId: getChallenge
+      summary: Traz o material público do desafio e as dicas já liberadas
+      description: >-
+        Não traz critérios, gabarito, dicas ainda não liberadas nem a informação da etapa 5.
+      x-used-by: [Participante]
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/challenges/{id}/hints:
+          description: Desafio.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/challenges/{challengeId}/hints:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/ChallengeId'
     post:
+      operationId: releaseHint
       summary: Libera a próxima dica
-      x-used-by: Participante
+      description: São 3 dicas, liberadas uma a uma, sem reduzir a recompensa.
+      x-used-by: [Participante]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/challenges/{id}/submissions:
+          description: Dica liberada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HintRelease' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/NoHintsLeft' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/challenges/{challengeId}/attempts:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/ChallengeId'
     post:
-      summary: Recebe a entrega em .zip
-      x-used-by: Participante
+      operationId: startAttempt
+      summary: Começa uma tentativa
+      description: As tentativas não têm limite.
+      x-used-by: [Participante]
+      x-pending:
+        - text: 'Tentativas abertas ao mesmo tempo: se a pessoa pode ter mais de uma no mesmo desafio.'
+          ref: docs/open-items.md
+        - text: 'Etapa 5 em tentativas posteriores: como a avaliação a considera.'
+          ref: docs/open-items.md
+      x-proposal:
+        - text: Tentativa como recurso, no contrato da T-05
+          ref: docs/proposals.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '201':
+          description: Tentativa criada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AttemptCreated' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    get:
+      operationId: getAttempt
+      summary: Traz a tentativa, o rascunho e os contadores do assistente
+      description: Sobre a etapa 5, informa só se ela já está disponível, nunca o texto.
+      x-used-by: [Participante]
+      responses:
+        '200':
+          description: Tentativa da própria pessoa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Attempt' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}/draft:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    put:
+      operationId: saveDraft
+      summary: Salva o rascunho das etapas 1 a 4
+      x-used-by: [Participante]
+      x-proposal:
+        - text: Rascunho das etapas 1 a 4, no contrato da T-05
+          ref: docs/proposals.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/Draft'
+      responses:
+        '200':
+          description: Rascunho salvo.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Attempt' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/DecisionAlreadySaved' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: saveDecision
+      summary: Grava a primeira decisão (etapas 1 a 4)
+      description: >-
+        Depois de gravada, a decisão não muda e a etapa 5 fica disponível. A resposta não traz a
+        informação nova.
+      x-used-by: [Participante]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/Decision'
+      responses:
+        '201':
+          description: Decisão gravada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedDecision' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/DecisionAlreadySaved' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}/new-information:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    get:
+      operationId: getNewInformation
+      summary: Entrega a informação da etapa 5
+      description: Só responde 200 depois de a primeira decisão estar gravada.
+      x-used-by: [Participante]
+      x-pending:
+        - text: 'Etapa 5 em tentativas posteriores: como a avaliação a considera.'
+          ref: docs/open-items.md
+      responses:
+        '200':
+          description: Informação nova.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NewInformation' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/DecisionNotSaved' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}/reassessment:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: submitReassessment
+      summary: Grava a etapa 5 e envia a resposta para revisão
+      x-used-by: [Participante]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/Reassessment'
       responses:
         '202':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/submissions/{id}:
+          description: Entrega criada e colocada na fila.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SubmissionCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/ReassessmentConflict' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/attempts/{attemptId}/assistant/questions:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/AttemptId'
     get:
-      summary: Mostra o andamento e o resultado
-      x-used-by: Dono ou supervisão
+      operationId: listAssistantQuestions
+      summary: Traz as perguntas da própria pessoa, as respostas do assistente e os contadores
+      description: Não traz instruções do assistente, custo, tokens nem dados de consumo.
+      x-used-by: [Participante]
+      x-pending:
+        - text: Acesso aos dados (inclusive perguntas ao assistente), prazo de retenção e políticas da empresa sobre envio de dados.
+          ref: docs/open-items.md
+      x-proposal:
+        - text: Histórico do assistente, no contrato da T-05
+          ref: docs/proposals.md
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/submissions/{id}/appeal:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+          description: Histórico da tentativa.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantHistory' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
     post:
-      summary: Pede revisão humana
-      x-used-by: Dono
+      operationId: askAssistant
+      summary: Faz uma pergunta ao assistente
+      description: >-
+        São 2 perguntas por tentativa e no máximo 6 por pessoa em cada desafio. A pessoa é
+        avisada de que as perguntas ficam registradas; elas não contam na avaliação. O assistente
+        não tem o gabarito, o que reduz o risco de entregar a resposta, mas não o elimina: o
+        contrato não garante o conteúdo da resposta.
+      x-used-by: [Participante]
+      x-proposal:
+        - text: 'Tentativa já enviada não aceita novas perguntas ao assistente (no contrato da T-05: 409 `attempt_submitted`).'
+          ref: docs/proposals.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/AssistantQuestion'
       responses:
         '201':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Resposta do assistente.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AssistantExchange' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/AttemptSubmitted' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/AssistantLimit' }
+        '502': { $ref: '#/components/responses/AssistantFailed' }
+        '503': { $ref: '#/components/responses/AssistantUnavailable' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/submissions/{submissionId}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    get:
+      operationId: getSubmission
+      summary: Mostra o andamento e, depois da conclusão, o resultado e o retorno
+      description: >-
+        Só para a pessoa dona da entrega: outra pessoa recebe 404 e outro papel recebe 403.
+        Antes de completed não há resultado nem retorno. A supervisão usa as rotas de
+        /api/supervision.
+      x-used-by: [Participante]
+      x-pending:
+        - text: 'Efeito da contestação: estado da entrega, resultado e retorno anteriores e recompensa já liberada.'
+          ref: docs/open-items.md
+      responses:
+        '200':
+          description: Entrega.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParticipantSubmission' }
+              examples:
+                emAvaliacao:
+                  summary: Exemplo fictício, em avaliação
+                  value: { id: sub-exemplo-1, state: evaluating, updatedAt: '2026-11-28T12:00:00Z' }
+                concluida:
+                  summary: Exemplo fictício, concluída
+                  value:
+                    id: sub-exemplo-2
+                    state: completed
+                    updatedAt: '2026-11-28T12:00:00Z'
+                    result: changes_requested
+                    feedback: Exemplo fictício de retorno sobre o que aprofundar.
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/submissions/{submissionId}/appeal:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    post:
+      operationId: createAppeal
+      summary: Contesta o resultado e pede revisão humana
+      x-used-by: [Participante]
+      x-pending:
+        - text: 'Efeito da contestação: estado da entrega, resultado e retorno anteriores e recompensa já liberada.'
+          ref: docs/open-items.md
+        - text: 'Contestações repetidas: se a pessoa pode contestar mais de uma vez a mesma entrega.'
+          ref: docs/open-items.md
+      x-proposal:
+        - text: Contestação só em entrega concluída, no contrato da T-05
+          ref: docs/proposals.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/Appeal'
+      responses:
+        '201':
+          description: Contestação registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AppealCreated' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/SubmissionNotCompleted' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/profile:
     get:
-      summary: Traz competências e itens
-      x-used-by: Participante
+      operationId: getProfile
+      summary: Traz competências e itens de avatar da própria pessoa
+      description: >-
+        O mapa de habilidades é montado com as competências e fica visível só para a própria
+        pessoa. Não há ranking, pontos nem sequências.
+      x-used-by: [Participante]
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Perfil.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Profile' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/supervision/queue:
     get:
-      summary: Lista os casos pendentes
-      x-used-by: Supervisão
+      operationId: getSupervisionQueue
+      summary: Lista os casos que aguardam uma pessoa
+      x-used-by: [Supervisão]
+      x-pending:
+        - text: 'Supervisão humana: responsável, substituto e prazo de resposta.'
+          ref: docs/open-items.md
       responses:
         '200':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
-  /api/supervision/reviews/{id}/decision:
+          description: Fila.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupervisionQueue' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/supervision/reviews/{reviewId}:
     parameters:
-      - name: id
-        in: path
-        required: true
-        schema: { type: string }
+      - $ref: '#/components/parameters/ReviewId'
+    get:
+      operationId: getSupervisionReview
+      summary: Mostra um caso de revisão para conferência
+      description: Não traz o texto dos critérios privados nem as perguntas ao assistente.
+      x-used-by: [Supervisão]
+      responses:
+        '200':
+          description: Caso de revisão.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupervisionReview' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/supervision/reviews/{reviewId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ReviewId'
     post:
-      summary: Registra a decisão e a justificativa
-      x-used-by: Supervisão
+      operationId: decideReview
+      summary: Registra a decisão humana sobre um caso de revisão
+      description: >-
+        Só aceita casos de revisão em awaiting_human. A contestação não é decidida por esta rota:
+        o efeito dela está pendente. O feedback é o texto final enviado ao participante; a
+        supervisão pode aproveitar ou corrigir o proposto. A decisão é acrescentada ao histórico.
+      x-used-by: [Supervisão]
+      x-pending:
+        - text: 'Papéis: se uma pessoa pode ser participante e supervisora ao mesmo tempo e se poderia revisar a própria entrega.'
+          ref: docs/open-items.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/SupervisionDecision'
       responses:
         '201':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Decisão registrada.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionRecorded' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/CaseNotAwaiting' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
+  /api/supervision/appeals/{appealId}:
+    parameters:
+      - $ref: '#/components/parameters/AppealId'
+    get:
+      operationId: getSupervisionAppeal
+      summary: Mostra uma contestação (só leitura)
+      description: >-
+        A decisão sobre contestações fica fora do contrato enquanto o efeito dela estiver
+        pendente. Não traz as perguntas ao assistente.
+      x-used-by: [Supervisão]
+      x-pending:
+        - text: 'Efeito da contestação: estado da entrega, resultado e retorno anteriores e recompensa já liberada.'
+          ref: docs/open-items.md
+      responses:
+        '200':
+          description: Contestação.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SupervisionAppeal' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/supervision/invitations:
     post:
+      operationId: createInvitation
       summary: Gera um convite ou um link para nova senha
-      x-used-by: Supervisão
+      description: O link é de uso único e não pode ser registrado nos logs.
+      x-used-by: [Supervisão]
+      x-pending:
+        - text: 'Link para nova senha gerado pela supervisão: se é permitido, já que a recuperação automática fica para depois.'
+          ref: docs/open-items.md
+        - text: Tamanho mínimo da senha (8 caracteres é proposta) e validade do convite.
+          ref: docs/open-items.md
+        - text: 'Papéis: se uma pessoa pode ser participante e supervisora ao mesmo tempo e se poderia revisar a própria entrega.'
+          ref: docs/open-items.md
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        $ref: '#/components/requestBodies/Invitation'
       responses:
         '201':
-          description: A definir na T-05.
-        default:
-          $ref: '#/components/responses/Error'
+          description: Link gerado.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InvitationLink' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/ForbiddenOrCsrf' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        default: { $ref: '#/components/responses/Internal' }
 components:
   securitySchemes:
     session:
       type: apiKey
       in: cookie
-      name: session  # nome provisório
-  responses:
-    Error:
-      description: Erro. Formato provisório.
+      name: session
+      description: >-
+        Cookie de sessão HttpOnly, Secure e SameSite=Strict. O nome é provisório.
+      x-proposal:
+        - text: Proteção contra CSRF, no contrato da T-05
+          ref: docs/proposals.md
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      description: Token CSRF ligado à sessão, obtido em GET /api/session ou POST /api/session.
+      schema: { type: string }
+      x-proposal:
+        - text: Proteção contra CSRF, no contrato da T-05
+          ref: docs/proposals.md
+    InvitationToken:
+      name: token
+      in: path
+      required: true
+      schema: { type: string }
+    ChallengeId:
+      name: challengeId
+      in: path
+      required: true
+      schema: { type: string }
+    AttemptId:
+      name: attemptId
+      in: path
+      required: true
+      schema: { type: string }
+    SubmissionId:
+      name: submissionId
+      in: path
+      required: true
+      schema: { type: string }
+    ReviewId:
+      name: reviewId
+      in: path
+      required: true
+      schema: { type: string }
+    AppealId:
+      name: appealId
+      in: path
+      required: true
+      schema: { type: string }
+  requestBodies:
+    AcceptInvitation:
+      required: true
       content:
         application/json:
           schema:
             type: object
+            additionalProperties: false
+            required: [password]
+            properties:
+              password:
+                type: string
+                x-pending:
+                  - text: Tamanho mínimo da senha (8 caracteres é proposta) e validade do convite.
+                    ref: docs/open-items.md
+    CreateSession:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email, password]
+            properties:
+              email: { type: string, format: email }
+              password: { type: string }
+    Draft:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DraftSteps' }
+    Decision:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/DecisionSteps' }
+    Reassessment:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Reassessment' }
+    AssistantQuestion:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [question]
+            properties:
+              question: { $ref: '#/components/schemas/LongText' }
+    Appeal:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
             required: [reason]
             properties:
-              field: { type: string }
-              reason: { type: string }
+              reason: { $ref: '#/components/schemas/LongText' }
+    SupervisionDecision:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SupervisionDecision' }
+    Invitation:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required: [email, displayName, kind]
+            properties:
+              email: { type: string, format: email }
+              displayName: { $ref: '#/components/schemas/ShortText' }
+              kind:
+                type: string
+                enum: [invitation, password_link]
+                x-pending:
+                  - text: 'Link para nova senha gerado pela supervisão: se é permitido, já que a recuperação automática fica para depois.'
+                    ref: docs/open-items.md
+  responses:
+    BadRequest:
+      description: Corpo malformado.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBadRequest' }
+    Unauthenticated:
+      description: Sem sessão válida.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorUnauthenticated' }
+    InvalidCredentials:
+      description: E-mail ou senha incorretos, com a mesma mensagem para os dois.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorInvalidCredentials' }
+    Forbidden:
+      description: O papel da pessoa não permite a operação.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorForbidden' }
+    ForbiddenOrCsrf:
+      description: O papel não permite a operação, ou o token CSRF falta ou é inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorForbiddenOrCsrf' }
+    CsrfInvalid:
+      description: O token CSRF falta ou é inválido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorCsrfInvalid' }
+    OriginRejected:
+      description: A origem do pedido não é a da plataforma.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorOriginRejected' }
+    NotFound:
+      description: Não existe ou pertence a outra pessoa.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorNotFound' }
+    InvitationInvalid:
+      description: Convite inválido, já usado ou vencido, sem dizer qual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorInvitationInvalid' }
+    UnsupportedMediaType:
+      description: O corpo não é JSON.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorUnsupportedMediaType' }
+    ValidationFailed:
+      description: Um campo não passou na validação.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorValidationFailed' }
+    PasswordRejected:
+      description: Um campo não passou na validação, ou a senha foi recusada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorPasswordRejected' }
+    TooManyLoginAttempts:
+      description: Tentativas de entrada demais.
+      x-pending:
+        - text: 'Limite de tentativas de entrada: valor e duração do bloqueio.'
+          ref: docs/open-items.md
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorTooManyLoginAttempts' }
+    NoHintsLeft:
+      description: As 3 dicas já foram liberadas.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorNoHintsLeft' }
+    DecisionAlreadySaved:
+      description: A primeira decisão já foi gravada e não muda.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorDecisionAlreadySaved' }
+    DecisionNotSaved:
+      description: A primeira decisão ainda não foi gravada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorDecisionNotSaved' }
+    ReassessmentConflict:
+      description: A primeira decisão ainda não foi gravada, ou a tentativa já foi enviada.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorReassessmentConflict' }
+    AttemptSubmitted:
+      description: A tentativa já foi enviada.
+      x-proposal:
+        - text: 'Tentativa já enviada não aceita novas perguntas ao assistente (no contrato da T-05: 409 `attempt_submitted`).'
+          ref: docs/proposals.md
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAttemptSubmitted' }
+    AssistantLimit:
+      description: Limite de perguntas da tentativa (2) ou do desafio (6) atingido.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAssistantLimit' }
+    AssistantFailed:
+      description: >-
+        Falha na chamada ao assistente. Em falha sem consumo informado, a pergunta não é
+        descontada da pessoa.
+      x-pending:
+        - text: Falha na chamada do assistente.
+          ref: docs/open-items.md
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAssistantFailed' }
+    AssistantUnavailable:
+      description: O assistente está desativado pelo bloqueio de gasto.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorAssistantUnavailable' }
+    SubmissionNotCompleted:
+      description: A entrega ainda não foi concluída.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorSubmissionNotCompleted' }
+    CaseNotAwaiting:
+      description: O caso não aguarda decisão.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorCaseNotAwaiting' }
+    Internal:
+      description: Erro interno, sem detalhes.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorInternal' }
+  schemas:
+    LongText:
+      type: string
+      description: Texto livre.
+      x-pending:
+        - text: 'Tamanhos máximos: valores para pergunta, resposta do assistente e resposta do desafio, e onde ficam.'
+          ref: docs/open-items.md
+    ShortText:
+      type: string
+      description: Texto curto.
+      x-pending:
+        - text: 'Tamanhos máximos: valores para pergunta, resposta do assistente e resposta do desafio, e onde ficam.'
+          ref: docs/open-items.md
+    Timestamp:
+      type: string
+      format: date-time
+    Account:
+      type: object
+      additionalProperties: false
+      required: [id, displayName, roles]
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        roles:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+            enum: [participant, supervisor]
+          x-pending:
+            - text: 'Papéis: se uma pessoa pode ser participante e supervisora ao mesmo tempo e se poderia revisar a própria entrega.'
+              ref: docs/open-items.md
+    Session:
+      type: object
+      additionalProperties: false
+      required: [account, csrfToken]
+      properties:
+        account: { $ref: '#/components/schemas/Account' }
+        csrfToken: { type: string }
+    Dashboard:
+      type: object
+      additionalProperties: false
+      required: [tracks]
+      properties:
+        tracks:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, title]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              currentChallenge:
+                type: object
+                additionalProperties: false
+                required: [id, title]
+                description: latestSubmission, quando presente, é a situação da pessoa no desafio.
+                x-proposal:
+                  - text: Situação no painel, no contrato da T-05
+                    ref: docs/proposals.md
+                properties:
+                  id: { type: string }
+                  title: { type: string }
+                  latestSubmission: { $ref: '#/components/schemas/ParticipantSubmission' }
+    Challenge:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - title
+        - request
+        - scenario
+        - aiSolution
+        - evidence
+        - items
+        - releasedHints
+        - hintsRemaining
+        - attempts
+      description: Material público do desafio. Não tem campo para critérios.
+      x-pending:
+        - text: Adaptação de QA e PO ao formato de julgamento.
+          ref: docs/open-items.md
+        - text: 'Critérios para o participante: se existe uma parte pública dos critérios.'
+          ref: docs/open-items.md
+      properties:
+        id: { type: string }
+        title: { type: string }
+        request: { type: string, description: Pedido de trabalho. }
+        scenario: { type: string, description: Cenário. }
+        aiSolution: { type: string, description: Solução feita por IA a ser julgada. }
+        evidence:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, title, content]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              content: { type: string }
+        items:
+          type: array
+          description: Itens que a pessoa pode marcar, sem indicação de certo ou errado.
+          x-pending:
+            - text: Preparação e conferência humana do material do desafio novo (T-10).
+              ref: docs/open-items.md
+          items: { $ref: '#/components/schemas/MarkableItem' }
+        releasedHints:
+          type: array
+          maxItems: 3
+          items: { $ref: '#/components/schemas/Hint' }
+        hintsRemaining: { type: integer, minimum: 0, maximum: 3 }
+        attempts:
+          type: array
+          description: >-
+            Tentativas da própria pessoa neste desafio, para retomar. Lista vazia quando não há.
+          x-proposal:
+            - text: Retomada da tentativa, no contrato da T-05
+              ref: docs/proposals.md
+          x-pending:
+            - text: 'Tentativas abertas ao mesmo tempo: se a pessoa pode ter mais de uma no mesmo desafio.'
+              ref: docs/open-items.md
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, state]
+            properties:
+              id: { type: string }
+              state: { $ref: '#/components/schemas/AttemptState' }
+              submissionId:
+                type: string
+                description: Presente quando a tentativa já foi enviada.
+    MarkableItem:
+      type: object
+      additionalProperties: false
+      required: [id, text]
+      properties:
+        id: { type: string }
+        text: { type: string }
+    Hint:
+      type: object
+      additionalProperties: false
+      required: [position, text]
+      properties:
+        position: { type: integer, minimum: 1, maximum: 3 }
+        text: { type: string }
+    HintRelease:
+      type: object
+      additionalProperties: false
+      required: [hint, hintsRemaining]
+      properties:
+        hint: { $ref: '#/components/schemas/Hint' }
+        hintsRemaining: { type: integer, minimum: 0, maximum: 2 }
+    AttemptState:
+      type: string
+      enum: [drafting, decision_saved, submitted]
+      x-proposal:
+        - text: Tentativa como recurso, no contrato da T-05
+          ref: docs/proposals.md
+    AttemptCreated:
+      type: object
+      additionalProperties: false
+      required: [id, challengeId, state]
+      properties:
+        id: { type: string }
+        challengeId: { type: string }
+        state: { $ref: '#/components/schemas/AttemptState' }
+    Attempt:
+      type: object
+      additionalProperties: false
+      required: [id, challengeId, state, draft, newInformationAvailable, assistant]
+      properties:
+        id: { type: string }
+        challengeId: { type: string }
+        state: { $ref: '#/components/schemas/AttemptState' }
+        draft: { $ref: '#/components/schemas/DraftSteps' }
+        decisionSavedAt: { $ref: '#/components/schemas/Timestamp' }
+        newInformationAvailable:
+          type: boolean
+          description: Verdadeiro só em decision_saved e submitted. Nunca traz o texto.
+        assistant: { $ref: '#/components/schemas/AssistantStatus' }
+    AssistantStatus:
+      type: object
+      additionalProperties: false
+      required: [available, questionsLeftInAttempt, questionsLeftInChallenge]
+      properties:
+        available:
+          type: boolean
+          description: Falso quando o bloqueio de gasto está acionado.
+        questionsLeftInAttempt: { type: integer, minimum: 0, maximum: 2 }
+        questionsLeftInChallenge: { type: integer, minimum: 0, maximum: 6 }
+    Investigate:
+      type: object
+      additionalProperties: false
+      required: [notes]
+      properties:
+        notes: { $ref: '#/components/schemas/LongText' }
+    Concern:
+      type: object
+      additionalProperties: false
+      required: [itemIds, risk, consequence]
+      properties:
+        itemIds:
+          type: array
+          uniqueItems: true
+          items: { type: string }
+        risk: { $ref: '#/components/schemas/LongText' }
+        consequence: { $ref: '#/components/schemas/LongText' }
+    Choice:
+      type: string
+      enum: [adopt, adopt_with_changes, reject]
+    DecisionStep:
+      type: object
+      additionalProperties: false
+      required: [choice, justification]
+      properties:
+        choice: { $ref: '#/components/schemas/Choice' }
+        justification: { $ref: '#/components/schemas/LongText' }
+    Verification:
+      type: object
+      additionalProperties: false
+      required: [itemIds, notes]
+      properties:
+        itemIds:
+          type: array
+          uniqueItems: true
+          items: { type: string }
+        notes: { $ref: '#/components/schemas/LongText' }
+    DraftSteps:
+      type: object
+      additionalProperties: false
+      description: Etapas 1 a 4 (Investigar, Apontar, Decidir, Verificar), todas opcionais no rascunho.
+      properties:
+        investigate: { $ref: '#/components/schemas/Investigate' }
+        concerns:
+          type: array
+          items: { $ref: '#/components/schemas/Concern' }
+        decision: { $ref: '#/components/schemas/DecisionStep' }
+        verification: { $ref: '#/components/schemas/Verification' }
+    DecisionSteps:
+      type: object
+      additionalProperties: false
+      description: Etapas 1 a 4, todas obrigatórias para gravar a primeira decisão.
+      required: [investigate, concerns, decision, verification]
+      properties:
+        investigate: { $ref: '#/components/schemas/Investigate' }
+        concerns:
+          type: array
+          items: { $ref: '#/components/schemas/Concern' }
+        decision: { $ref: '#/components/schemas/DecisionStep' }
+        verification: { $ref: '#/components/schemas/Verification' }
+    SavedDecision:
+      type: object
+      additionalProperties: false
+      required: [investigate, concerns, decision, verification, savedAt]
+      properties:
+        investigate: { $ref: '#/components/schemas/Investigate' }
+        concerns:
+          type: array
+          items: { $ref: '#/components/schemas/Concern' }
+        decision: { $ref: '#/components/schemas/DecisionStep' }
+        verification: { $ref: '#/components/schemas/Verification' }
+        savedAt: { $ref: '#/components/schemas/Timestamp' }
+    NewInformation:
+      type: object
+      additionalProperties: false
+      required: [newInformation]
+      properties:
+        newInformation:
+          type: string
+          description: Informação nova da etapa 5.
+    Reassessment:
+      description: Etapa 5. O relato de uso de IA é texto livre, sem categorias.
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [outcome, justification, aiUsage]
+          properties:
+            outcome: { type: string, const: keep }
+            justification: { $ref: '#/components/schemas/LongText' }
+            aiUsage: { $ref: '#/components/schemas/AiUsage' }
+        - type: object
+          additionalProperties: false
+          required: [outcome, choice, justification, aiUsage]
+          properties:
+            outcome: { type: string, const: change }
+            choice: { $ref: '#/components/schemas/Choice' }
+            justification: { $ref: '#/components/schemas/LongText' }
+            aiUsage: { $ref: '#/components/schemas/AiUsage' }
+    AiUsage:
+      type: string
+      description: Como a pessoa usou IA, inclusive ferramentas de fora da plataforma.
+      x-pending:
+        - text: 'Relato de uso de IA: se é obrigatório e se o agente revisor o recebe.'
+          ref: docs/open-items.md
+    SubmissionCreated:
+      type: object
+      additionalProperties: false
+      required: [submissionId, state]
+      properties:
+        submissionId: { type: string }
+        state: { type: string, const: received }
+    FinalResult:
+      type: string
+      enum: [approved, changes_requested]
+      description: >-
+        Resultado final: Aprovado ou Ajustar. Revisão humana é o estado awaiting_human, não um
+        resultado. Nomes provisórios.
+      x-pending:
+        - text: 'Peso das marcações no resultado: quando um erro impede a aprovação.'
+          ref: docs/open-items.md
+    ParticipantSubmission:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [id, state, updatedAt]
+          properties:
+            id: { type: string }
+            state: { type: string, enum: [received, evaluating, awaiting_human] }
+            updatedAt: { $ref: '#/components/schemas/Timestamp' }
+        - type: object
+          additionalProperties: false
+          required: [id, state, updatedAt, result, feedback]
+          properties:
+            id: { type: string }
+            state: { type: string, const: completed }
+            updatedAt: { $ref: '#/components/schemas/Timestamp' }
+            result: { $ref: '#/components/schemas/FinalResult' }
+            feedback:
+              type: string
+              description: Orienta o que aprofundar, sem revelar gabarito nem quais marcações erraram.
+    AppealCreated:
+      type: object
+      additionalProperties: false
+      required: [id, createdAt]
+      properties:
+        id: { type: string }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+    AssistantExchange:
+      type: object
+      additionalProperties: false
+      required: [answer, assistant]
+      properties:
+        answer:
+          type: string
+          description: Resposta do assistente.
+        assistant: { $ref: '#/components/schemas/AssistantStatus' }
+    AssistantHistory:
+      type: object
+      additionalProperties: false
+      required: [questions, assistant]
+      properties:
+        questions:
+          type: array
+          maxItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            required: [question, answer, askedAt]
+            properties:
+              question: { type: string }
+              answer: { type: string }
+              askedAt: { $ref: '#/components/schemas/Timestamp' }
+        assistant: { $ref: '#/components/schemas/AssistantStatus' }
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [displayName, competences, avatarItems]
+      properties:
+        displayName: { type: string }
+        competences:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, title, recordedAt]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              recordedAt: { $ref: '#/components/schemas/Timestamp' }
+        avatarItems:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, title]
+            properties:
+              id: { type: string }
+              title: { type: string }
+    SupervisionQueue:
+      type: object
+      additionalProperties: false
+      required: [cases]
+      properties:
+        cases:
+          type: array
+          items:
+            oneOf:
+              - type: object
+                additionalProperties: false
+                required: [kind, reviewId, motive, submissionId, createdAt]
+                properties:
+                  kind: { type: string, const: review }
+                  reviewId: { type: string }
+                  motive: { $ref: '#/components/schemas/ReviewMotive' }
+                  submissionId: { type: string }
+                  createdAt: { $ref: '#/components/schemas/Timestamp' }
+              - type: object
+                additionalProperties: false
+                required: [kind, appealId, submissionId, createdAt]
+                properties:
+                  kind: { type: string, const: appeal }
+                  appealId: { type: string }
+                  submissionId: { type: string }
+                  createdAt: { $ref: '#/components/schemas/Timestamp' }
+    ReviewMotive:
+      type: string
+      enum: [first_review, doubt, review_failed, insufficient_balance]
+      description: >-
+        Motivo do caso: primeira revisão do desafio, dúvida, falha na revisão ou falta de saldo.
+      x-proposal:
+        - text: Motivos da fila da supervisão, no contrato da T-05
+          ref: docs/proposals.md
+    SupervisionAnswer:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      description: Resposta da pessoa (etapas 1 a 5 e relato de uso de IA).
+      properties:
+        decision: { $ref: '#/components/schemas/SavedDecision' }
+        reassessment: { $ref: '#/components/schemas/Reassessment' }
+    SupervisionReview:
+      type: object
+      additionalProperties: false
+      required: [id, motive, state, submissionId, answer, criteria, manipulationFlagged]
+      description: >-
+        Não traz o texto dos critérios privados nem as perguntas ao assistente. proposedResult e
+        proposedFeedback ficam ausentes quando não há revisão do agente.
+      x-pending:
+        - text: 'Critérios privados na supervisão: o que a tela da supervisão mostra, já que o navegador nunca recebe critérios privados.'
+          ref: docs/open-items.md
+        - text: Acesso aos dados (inclusive perguntas ao assistente), prazo de retenção e políticas da empresa sobre envio de dados.
+          ref: docs/open-items.md
+        - text: 'Material do desafio na revisão da supervisão: o cenário, a solução, os itens e a informação da etapa 5 não vêm em `GET /api/supervision/reviews/{reviewId}`.'
+          ref: docs/open-items.md
+      properties:
+        id: { type: string }
+        motive: { $ref: '#/components/schemas/ReviewMotive' }
+        state: { type: string, enum: [awaiting_human, completed] }
+        submissionId: { type: string }
+        answer: { $ref: '#/components/schemas/SupervisionAnswer' }
+        criteria:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [criterionId, assessment, excerpt]
+            properties:
+              criterionId: { type: string }
+              assessment:
+                type: string
+                description: Avaliação do agente para o critério, em texto livre.
+                x-proposal:
+                  - text: Avaliação por critério na supervisão, no contrato da T-05
+                    ref: docs/proposals.md
+              excerpt:
+                type: string
+                description: Trecho da resposta citado pelo agente.
+        manipulationFlagged:
+          type: boolean
+          description: O agente sinalizou tentativa de manipulação.
+        proposedResult: { $ref: '#/components/schemas/FinalResult' }
+        proposedFeedback:
+          type: string
+          description: Retorno que seria enviado ao participante.
+      x-proposal:
+        - text: Resultado proposto na supervisão, no contrato da T-05
+          ref: docs/proposals.md
+    SupervisionDecision:
+      type: object
+      additionalProperties: false
+      required: [result, justification, feedback]
+      properties:
+        result: { $ref: '#/components/schemas/FinalResult' }
+        justification:
+          $ref: '#/components/schemas/LongText'
+          description: Fica fora das respostas ao participante enquanto estiver pendente.
+          x-pending:
+            - text: 'Justificativa da decisão humana: se o participante pode vê-la.'
+              ref: docs/open-items.md
+        feedback:
+          $ref: '#/components/schemas/LongText'
+          description: Texto final enviado ao participante.
+    DecisionRecorded:
+      type: object
+      additionalProperties: false
+      required: [id, decidedAt]
+      properties:
+        id: { type: string }
+        decidedAt: { $ref: '#/components/schemas/Timestamp' }
+    SupervisionAppeal:
+      type: object
+      additionalProperties: false
+      required: [id, reason, createdAt, submission]
+      x-pending:
+        - text: 'Resposta da pessoa na contestação: `GET /api/supervision/appeals/{appealId}` não traz a resposta da pessoa.'
+          ref: docs/open-items.md
+      properties:
+        id: { type: string }
+        reason: { type: string }
+        createdAt: { $ref: '#/components/schemas/Timestamp' }
+        submission: { $ref: '#/components/schemas/ParticipantSubmission' }
+    InvitationLink:
+      type: object
+      additionalProperties: false
+      required: [link]
+      properties:
+        link: { type: string, format: uri }
+    ErrorBadRequest:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [invalid_body] }
+        message: { type: string }
+    ErrorUnauthenticated:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [not_authenticated] }
+        message: { type: string }
+    ErrorInvalidCredentials:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [invalid_credentials] }
+        message: { type: string }
+    ErrorForbidden:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [forbidden] }
+        message: { type: string }
+    ErrorForbiddenOrCsrf:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [forbidden, csrf_invalid] }
+        message: { type: string }
+    ErrorCsrfInvalid:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [csrf_invalid] }
+        message: { type: string }
+    ErrorOriginRejected:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [origin_rejected] }
+        message: { type: string }
+    ErrorNotFound:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [not_found] }
+        message: { type: string }
+    ErrorInvitationInvalid:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [invitation_invalid] }
+        message: { type: string }
+    ErrorUnsupportedMediaType:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [unsupported_media_type] }
+        message: { type: string }
+    ErrorValidationFailed:
+      type: object
+      additionalProperties: false
+      required: [reason, message, field]
+      properties:
+        reason: { type: string, enum: [validation_failed] }
+        message: { type: string }
+        field: { type: string }
+    ErrorPasswordRejected:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [validation_failed, password_rejected] }
+        message: { type: string }
+        field: { type: string }
+    ErrorTooManyLoginAttempts:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [too_many_attempts] }
+        message: { type: string }
+    ErrorNoHintsLeft:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [no_hints_left] }
+        message: { type: string }
+    ErrorDecisionAlreadySaved:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [decision_already_saved] }
+        message: { type: string }
+    ErrorDecisionNotSaved:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [decision_not_saved] }
+        message: { type: string }
+    ErrorReassessmentConflict:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [decision_not_saved, attempt_submitted] }
+        message: { type: string }
+    ErrorAttemptSubmitted:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [attempt_submitted] }
+        message: { type: string }
+    ErrorAssistantLimit:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [assistant_attempt_limit, assistant_challenge_limit] }
+        message: { type: string }
+    ErrorAssistantFailed:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [assistant_failed] }
+        message: { type: string }
+    ErrorAssistantUnavailable:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [assistant_unavailable] }
+        message:
+          type: string
+          const: O assistente está indisponível. As dicas continuam, e você pode enviar sua resposta.
+    ErrorSubmissionNotCompleted:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [submission_not_completed] }
+        message: { type: string }
+    ErrorCaseNotAwaiting:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [case_not_awaiting] }
+        message: { type: string }
+    ErrorInternal:
+      type: object
+      additionalProperties: false
+      required: [reason, message]
+      properties:
+        reason: { type: string, enum: [internal] }
+        message: { type: string }
