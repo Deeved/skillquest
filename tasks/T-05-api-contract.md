@@ -7,7 +7,7 @@ API e telas partem do mesmo contrato.
 T-04.
 
 ## Ler antes
-- contracts/openapi.yaml (rascunho), docs/
+- contracts/openapi.yaml (rascunho), docs/. O contrato reflete o modelo de julgamento (docs/product.md).
 
 ## Escopo
 - Completar corpos, respostas, erros, autenticação e proteção contra CSRF.
@@ -19,7 +19,7 @@ T-04.
 ## Critérios de aceite
 1. O contrato é válido para OpenAPI 3.1 e a validação roda no verify.
 2. Toda rota diz quem pode usar e quais erros retorna.
-3. Nenhuma resposta ao participante traz gabarito, teste obrigatório ou dica não liberada.
+3. Nenhuma resposta ao participante traz gabarito, teste obrigatório, critérios privados, dica não liberada ou informação da etapa 5 antes de a decisão inicial ser salva.
 4. Os pontos sem decisão estão listados no pedido de integração.
 
 ## Revisão

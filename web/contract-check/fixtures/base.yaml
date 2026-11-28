@@ -1,0 +1,286 @@
+# Contrato-base FICTÍCIO, só para testar o conferidor. Não é o contrato da API.
+# Cada teste parte de uma cópia íntegra e faz uma única alteração.
+openapi: 3.1.0
+info:
+  title: Base fictícia
+  version: 0.0.0
+x-pending:
+  - text: Hospedagem.
+    ref: docs/open-items.md
+security:
+  - session: []
+paths:
+  /api/session:
+    post:
+      operationId: createSession
+      summary: Entra
+      x-used-by: [Sem sessão]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '201':
+          description: Sessão.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401Credentials' }
+        '403': { $ref: '#/components/responses/E403Origin' }
+        '415': { $ref: '#/components/responses/E415' }
+        '422': { $ref: '#/components/responses/E422' }
+        '429': { $ref: '#/components/responses/E429' }
+        default: { $ref: '#/components/responses/E500' }
+    delete:
+      operationId: deleteSession
+      summary: Sai
+      x-used-by: [Participante, Supervisão]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Saiu.
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403Csrf' }
+        default: { $ref: '#/components/responses/E500' }
+  /api/challenges/{challengeId}:
+    parameters:
+      - $ref: '#/components/parameters/ChallengeId'
+    get:
+      operationId: getChallenge
+      summary: Desafio
+      x-used-by: [Participante]
+      responses:
+        '200':
+          description: Desafio.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Challenge' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
+        '404': { $ref: '#/components/responses/E404' }
+        default: { $ref: '#/components/responses/E500' }
+  /api/attempts/{attemptId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    post:
+      operationId: saveDecision
+      summary: Decisão
+      x-used-by: [Participante]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionBody' }
+      responses:
+        '201':
+          description: Decisão.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SavedDecision' }
+        '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403OrCsrf' }
+        '404': { $ref: '#/components/responses/E404' }
+        '409': { $ref: '#/components/responses/E409Saved' }
+        '415': { $ref: '#/components/responses/E415' }
+        '422': { $ref: '#/components/responses/E422' }
+        default: { $ref: '#/components/responses/E500' }
+  /api/attempts/{attemptId}/new-information:
+    parameters:
+      - $ref: '#/components/parameters/AttemptId'
+    get:
+      operationId: getNewInformation
+      summary: Etapa 5
+      x-used-by: [Participante]
+      responses:
+        '200':
+          description: Informação nova.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [newInformation]
+                properties:
+                  newInformation: { type: string }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403' }
+        '404': { $ref: '#/components/responses/E404' }
+        '409': { $ref: '#/components/responses/E409NotSaved' }
+        default: { $ref: '#/components/responses/E500' }
+  /api/submissions/{submissionId}:
+    parameters:
+      - $ref: '#/components/parameters/SubmissionId'
+    get:
+      operationId: getSubmission
+      summary: Entrega
+      x-used-by: [Participante, Supervisão]
+      responses:
+        '200':
+          description: Entrega.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ParticipantSubmission' }
+              examples:
+                pendente:
+                  value: { id: s1, state: received }
+        '401': { $ref: '#/components/responses/E401' }
+        '404': { $ref: '#/components/responses/E404' }
+        default: { $ref: '#/components/responses/E500' }
+  /api/supervision/reviews/{reviewId}/decision:
+    parameters:
+      - $ref: '#/components/parameters/ReviewId'
+    post:
+      operationId: decideReview
+      summary: Decisão humana
+      x-used-by: [Supervisão]
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SupervisionDecision' }
+      responses:
+        '201':
+          description: Registrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [id]
+                properties:
+                  id: { type: string }
+        '400': { $ref: '#/components/responses/E400' }
+        '401': { $ref: '#/components/responses/E401' }
+        '403': { $ref: '#/components/responses/E403OrCsrf' }
+        '404': { $ref: '#/components/responses/E404' }
+        '409': { $ref: '#/components/responses/E409Case' }
+        '415': { $ref: '#/components/responses/E415' }
+        '422': { $ref: '#/components/responses/E422' }
+        default: { $ref: '#/components/responses/E500' }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: session }
+  parameters:
+    CsrfToken: { name: X-CSRF-Token, in: header, required: true, schema: { type: string } }
+    ChallengeId: { name: challengeId, in: path, required: true, schema: { type: string } }
+    AttemptId: { name: attemptId, in: path, required: true, schema: { type: string } }
+    SubmissionId: { name: submissionId, in: path, required: true, schema: { type: string } }
+    ReviewId: { name: reviewId, in: path, required: true, schema: { type: string } }
+  responses:
+    E400: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err400' } } } }
+    E401: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err401' } } } }
+    E401Credentials: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err401Credentials' } } } }
+    E403: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err403' } } } }
+    E403Csrf: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err403Csrf' } } } }
+    E403OrCsrf: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err403OrCsrf' } } } }
+    E403Origin: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err403Origin' } } } }
+    E404: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err404' } } } }
+    E409Saved: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409Saved' } } } }
+    E409NotSaved: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409NotSaved' } } } }
+    E409Case: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409Case' } } } }
+    E415: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err415' } } } }
+    E422: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err422' } } } }
+    E429: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err429' } } } }
+    E500: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err500' } } } }
+  schemas:
+    Session:
+      type: object
+      additionalProperties: false
+      required: [csrfToken]
+      properties:
+        csrfToken: { type: string }
+    Challenge:
+      type: object
+      additionalProperties: false
+      required: [id, items]
+      properties:
+        id: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, text]
+            properties:
+              id: { type: string }
+              text: { type: string }
+        evidence:
+          type: object
+          additionalProperties: false
+          properties:
+            content: { type: string }
+    DecisionStep:
+      type: object
+      additionalProperties: false
+      required: [choice, justification]
+      properties:
+        choice: { type: string, enum: [adopt, reject] }
+        justification: { type: string }
+    DecisionBody:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { $ref: '#/components/schemas/DecisionStep' }
+    SavedDecision:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { $ref: '#/components/schemas/DecisionStep' }
+    FinalResult:
+      type: string
+      enum: [approved, changes_requested]
+    ParticipantSubmission:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [id, state]
+          properties:
+            id: { type: string }
+            state: { type: string, enum: [received, evaluating, awaiting_human] }
+        - type: object
+          additionalProperties: false
+          required: [id, state, result, feedback]
+          properties:
+            id: { type: string }
+            state: { type: string, const: completed }
+            result: { $ref: '#/components/schemas/FinalResult' }
+            feedback: { type: string }
+    SupervisionDecision:
+      type: object
+      additionalProperties: false
+      required: [result, justification, feedback]
+      properties:
+        result: { $ref: '#/components/schemas/FinalResult' }
+        justification: { type: string }
+        feedback: { type: string }
+    Err400: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [invalid_body] } } }
+    Err401: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [not_authenticated] } } }
+    Err401Credentials: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [invalid_credentials] } } }
+    Err403: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [forbidden] } } }
+    Err403Csrf: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [csrf_invalid] } } }
+    Err403OrCsrf: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [forbidden, csrf_invalid] } } }
+    Err403Origin: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [origin_rejected] } } }
+    Err404: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [not_found] } } }
+    Err409Saved: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [decision_already_saved] } } }
+    Err409NotSaved: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [decision_not_saved] } } }
+    Err409Case: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [case_not_awaiting] } } }
+    Err415: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [unsupported_media_type] } } }
+    Err422: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [validation_failed] } } }
+    Err429: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [too_many_attempts] } } }
+    Err500: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [internal] } } }

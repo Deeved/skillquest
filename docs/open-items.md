@@ -20,6 +20,20 @@ Não devem ser decididas nem completadas pelo agente. Se uma tarefa depender de 
 - Se os temas entram na primeira versão e se a escolha fica na conta ou no aparelho.
 - Licença do repositório e análise de licenças das dependências.
 - Triagem das vulnerabilidades das imagens.
+- Link para nova senha gerado pela supervisão: se é permitido, já que a recuperação automática fica para depois.
+- Relato de uso de IA: se é obrigatório e se o agente revisor o recebe.
+- Tentativas abertas ao mesmo tempo: se a pessoa pode ter mais de uma no mesmo desafio.
+- Etapa 5 em tentativas posteriores: como a avaliação a considera.
+- Critérios para o participante: se existe uma parte pública dos critérios.
+- Critérios privados na supervisão: o que a tela da supervisão mostra, já que o navegador nunca recebe critérios privados.
+- Tamanhos máximos: valores para pergunta, resposta do assistente e resposta do desafio, e onde ficam.
+- Limite de tentativas de entrada: valor e duração do bloqueio.
+- Efeito da contestação: estado da entrega, resultado e retorno anteriores e recompensa já liberada.
+- Contestações repetidas: se a pessoa pode contestar mais de uma vez a mesma entrega.
+- Justificativa da decisão humana: se o participante pode vê-la.
+- Papéis: se uma pessoa pode ser participante e supervisora ao mesmo tempo e se poderia revisar a própria entrega.
+- Material do desafio na revisão da supervisão: o cenário, a solução, os itens e a informação da etapa 5 não vêm em `GET /api/supervision/reviews/{reviewId}`.
+- Resposta da pessoa na contestação: `GET /api/supervision/appeals/{appealId}` não traz a resposta da pessoa.
 
 A tarefa T-10 ainda não existe em `tasks/` (futura).
 
@@ -43,18 +57,10 @@ Registradas sem decisão.
 ## Divergências do repositório
 Ainda descrevem o modelo antigo ou não batem com `docs/`. Não foram corrigidas na T-04.
 
-- `contracts/openapi.yaml`, `POST /api/challenges/{id}/submissions`: "Recebe a entrega em .zip" é o modelo antigo.
-  Faltam rotas para o assistente, a primeira decisão e a reavaliação. Cabe à T-05.
-- `contracts/openapi.yaml`, `GET /api/challenges/{id}`: "Traz cenário, critérios e dicas já liberadas". Conferir se
-  isso respeita "o navegador nunca recebe critérios privados" ([security.md](security.md)). Cabe à T-05.
-- `contracts/openapi.yaml`, `POST /api/supervision/invitations`: "link para nova senha". A recuperação automática de
-  senha fica para depois ([first-version.md](first-version.md)). Não está claro se há conflito. Cabe à T-05.
 - `compose.yaml`: `EXECUTOR: fake` é resto do módulo de código arquivado.
 - `reviewer/cmd/reviewer/main.go`: o comentário diz que o revisor "não executa código de participante", o que sugere
   que ele poderia executar.
-- `reviewer/internal/verdict/verdict.go`: os nomes `approved`, `changes_requested` e `human_review` são provisórios e não são o contrato definitivo. `human_review` é um resultado de revisão; `awaiting_human`, em [architecture.md](architecture.md), é um estado de entrega previsto no Plano. A T-04 não define a relação entre eles.
+- `reviewer/internal/verdict/verdict.go`: os nomes `approved`, `changes_requested` e `human_review` são provisórios e não são o contrato definitivo. `human_review` é um resultado de revisão; `awaiting_human`, em [architecture.md](architecture.md), é um estado de entrega previsto no Plano. A revisão da T-05 definiu que `human_review` corresponde ao estado `awaiting_human` e não é resultado final; o código ainda não segue isso.
 - `tasks/T-01-repositories.md`: cita a T-11, que não está nos documentos nem em `tasks/`.
-- `tasks/T-05-api-contract.md`: não diz que o contrato precisa refletir o modelo de julgamento. O critério 3 fala em
-  "teste obrigatório" e não cita "critérios privados".
 - `docs/repository-setup.md`: o item "Limite de gasto definido para os agentes" está diante da pendência
   "Orçamento e limite de gasto do desenvolvimento".

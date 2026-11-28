@@ -48,7 +48,7 @@ Rode com `dc exec dev make <alvo>`, ou de dentro do contêiner:
 - `make setup`: copia para `web/node_modules` as dependências instaladas na imagem. Não usa a rede.
 - `make dev`: roda o setup e sobe a API em http://127.0.0.1:8080 e a web em http://127.0.0.1:4200.
   Ctrl+C encerra os dois. Se um deles parar, o outro é encerrado e o `make dev` termina com erro.
-- `make verify`: formatação, análise, testes e build do gateway, da API, do revisor e da web.
+- `make verify`: formatação, análise, testes e build do gateway, da API, do revisor e da web, e validação do contrato.
 
 ## Verificar sem internet
 ```sh

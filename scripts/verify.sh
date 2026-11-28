@@ -29,6 +29,8 @@ if [ -f web/package.json ]; then
   sh scripts/setup.sh
   # Sem --if-present: script ausente deve falhar.
   (cd web && npm run lint && npm test && npm run build)
+  echo "== Contrato"
+  (cd web && npm run contract)
   has_product=1
 fi
 
@@ -36,4 +38,4 @@ if [ "$has_product" -eq 0 ]; then
   echo "FALHOU: ainda não há código do produto para conferir (T-02)." >&2
   exit 1
 fi
-echo "Passou. Ainda não são conferidos: contrato, migrações, telas e segurança."
+echo "Passou. Ainda não são conferidos: migrações, telas, segurança e as respostas reais da API contra o contrato."
