@@ -11,6 +11,8 @@ A primeira versão é um marco de construção. Ela não muda o lançamento com 
 - Resposta na própria tela, sem envio de arquivo e sem execução de código.
 - Login com e-mail e senha no piloto.
 
+A demonstração ([demo.md](demo.md)) não é a primeira versão: não muda este escopo nem resolve a pendência da ampliação.
+
 O desafio de código planejado antes ("A API que aceita tudo") fica arquivado com o módulo de código (veja [archived.md](archived.md)).
 
 ## Escopo (Plano)

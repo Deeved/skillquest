@@ -13,9 +13,11 @@
 
 O teste com pessoas não é uma etapa desta tabela: é feito quando o piloto estiver pronto, com 3 a 5 pessoas como primeiros participantes, antes de convidar os demais participantes do piloto (veja [first-version.md](first-version.md)). A etapa 6 ("Ensaiar") trata do fluxo completo e não é esse teste.
 
+A demonstração ([demo.md](demo.md)) não é uma etapa desta tabela e não conta para nenhum critério de saída. Antes do piloto, a entrada demonstrativa, a avaliação simulada e o conteúdo de demonstração são retirados do produto.
+
 As tarefas do assistente e do bloqueio de gasto ainda precisam ser definidas. As tarefas das etapas 1, 3 e 4 e a de tabelas (T-20) precisam ser revistas.
 
 Antes do uso por pessoas reais, o plano recomenda uma revisão de segurança feita por uma pessoa (T-61).
 
 ## Veja também
-A etapa 2 está em [archived.md](archived.md). As tarefas T-20 e T-61 ainda não existem em `tasks/` (futuras).
+A etapa 2 está em [archived.md](archived.md). As tarefas T-20 e T-61 ainda não existem em `tasks/` (futuras). As tarefas T-13 a T-15 (demonstração) ainda não existem em `tasks/` (futuras).

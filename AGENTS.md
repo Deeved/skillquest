@@ -1,5 +1,5 @@
 # SkillQuest
-Plataforma gamificada de aprendizado em desenvolvimento de software. No piloto, a pessoa julga uma solução feita por IA e responde na tela, sem enviar nem executar código.
+Plataforma gamificada de aprendizado em desenvolvimento de software. No piloto, a pessoa julga uma solução feita por IA e responde na tela, sem enviar nem executar código. Antes do piloto há uma demonstração só na web, com avaliação simulada (docs/demo.md).
 API e revisor em Go, web em Angular, PostgreSQL.
 
 ## Antes de começar
@@ -21,7 +21,7 @@ Dentro do contêiner, os servidores escutam em 0.0.0.0, nas portas 4200 (web) e 
 
 ## Fontes da verdade
 - Produto, regras e segurança: docs/
-- API: contracts/openapi.yaml (modelo de julgamento; pontos sem decisão marcados com x-pending)
+- API: contracts/openapi.yaml (modelo de julgamento; pontos sem decisão marcados com x-pending). Vale para o piloto; a demonstração não usa a API.
 - Banco: api/migrations/ (futuro; não altere migração já integrada)
 - Visual: web/design/tokens e docs/screens/ (futuros)
 
@@ -32,8 +32,8 @@ Dentro do contêiner, os servidores escutam em 0.0.0.0, nas portas 4200 (web) e 
 - Não apague, pule nem enfraqueça teste para a verificação passar.
 - Não adicione dependência sem pedir aprovação.
 - Use apenas dados fictícios e nenhum código da empresa.
-- Este repositório é público. Não coloque nele gabaritos, testes obrigatórios, entregas de referência, material de desafios, valores de custo, preço ou limite de gasto, instruções detalhadas do avaliador, detalhes que ajudem a burlar a avaliação nem dados pessoais. O percentual de 75% do bloqueio de gasto pode aparecer.
-- Gabaritos, testes obrigatórios e entregas de referência ficam fora deste repositório e fora do alcance dos agentes de desenvolvimento.
+- Este repositório é público. Não coloque nele gabaritos, testes obrigatórios, entregas de referência, material de desafios, valores de custo, preço ou limite de gasto, instruções detalhadas do avaliador, detalhes que ajudem a burlar a avaliação nem dados pessoais. O percentual de 75% do bloqueio de gasto pode aparecer. Exceção limitada: os cinco desafios fictícios da demonstração, com respostas de exemplo e retornos simulados, somente em web/src/app/demo/content/ (veja docs/demo.md). Para o piloto, nada muda.
+- Gabaritos, testes obrigatórios e entregas de referência ficam fora deste repositório e fora do alcance dos agentes de desenvolvimento. De material de desafio, os agentes de desenvolvimento leem somente o conteúdo de demonstração dessa pasta, que nunca é usado no piloto.
 - O valor do limite de gasto fica na configuração, fora deste repositório.
 - Não envie direto ao main, não faça merge e não mude a visibilidade nem as configurações do repositório.
 - Não coloque segredos no código, nos logs ou nos testes.

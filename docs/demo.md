@@ -1,0 +1,44 @@
+# Demonstração
+
+Decisões do dono do produto de 29/11/2026, registradas na T-12. A demonstração vem antes do piloto e não muda nenhuma decisão dele.
+
+## Demonstração (Decidido)
+- Objetivo: mostrar o potencial da plataforma antes de decidir sobre o piloto completo. Roda só no computador do dono do produto.
+- Somente web (Angular). Não usa API, banco, IA, chave nem serviço externo. Sem dependência nova.
+- Entrada só demonstrativa, com conta fictícia. Não protege nada.
+- Progresso em memória: recarregar a página reinicia. Há botão para reiniciar.
+- O texto digitado não é executado nem interpretado como HTML, não é enviado a nenhum lugar e fica só na memória da página.
+- Um desafio funcional para cada trilha: Back-end, Front-end, Mobile, QA e PO, baseado nos exemplos do protótipo. Os demais aparecem como "em breve".
+- O protótipo fica fora deste repositório.
+- Cinco etapas, como no [desafio de desenvolvimento](product.md#desafio-de-desenvolvimento-decidido). A primeira decisão é salva antes de a informação nova aparecer.
+- 3 dicas por desafio, liberadas uma a uma, como no produto.
+- Avaliação simulada. Cada desafio tem dois exemplos preparados: "resposta convincente, mas incompleta", com retorno "Ajustar", e "resposta completa", com retorno "Aprovado" e recompensa.
+- Se a pessoa escrever ou alterar a resposta, a tela avisa que o texto não é analisado e deixa escolher qual retorno de exemplo ver.
+- Todo resultado tem a marca "Exemplo simulado".
+- Recompensa: competência, item de avatar e mapa de habilidades.
+- Sem assistente. A supervisão fica fora e é mostrada no protótipo.
+- A tela se identifica como demonstração.
+- Continuam valendo: sem ranking, pontos ou sequências diárias; apenas dados fictícios.
+
+## Exceção limitada (Decidido)
+- Podem ficar neste repositório público somente os cinco desafios fictícios da demonstração, com as respostas de exemplo e os retornos simulados, mesmo que revelem o que seria uma boa resposta.
+- Ficam numa única pasta, identificada como conteúdo de demonstração: `web/src/app/demo/content/`. Tudo que tiver texto de desafio da demonstração fica somente nela.
+- De material de desafio, os agentes de desenvolvimento leem somente essa pasta. O restante do repositório continua como hoje.
+- Esse conteúdo nunca será usado no piloto, nem como desafio, teste do avaliador, entrega de referência ou teste com pessoas.
+- A exceção não inclui instruções do avaliador, material, gabaritos ou entregas de referência do piloto, chaves, valores de custo, preço ou limite, nem dados pessoais. Para o piloto, todas as regras continuam iguais.
+- Os textos e a referência visual virão num pacote entregue pela pessoa responsável, colocado depois da integração da T-12.
+
+## Relação com o piloto (Decidido)
+- Nenhuma decisão do piloto muda, e nenhuma pendência é resolvida (veja [open-items.md](open-items.md)), inclusive a ampliação para um desafio por trilha, a tela de trilhas e os temas.
+- A demonstração não segue o contrato da API (`contracts/openapi.yaml`), que continua valendo para o piloto.
+- A demonstração não é a [primeira versão](first-version.md) e não conta para a etapa 1 do [roadmap.md](roadmap.md), para as 30 entregas de referência nem para o teste com pessoas.
+- Antes do piloto, a entrada demonstrativa, a avaliação simulada e o conteúdo de demonstração precisam ser retirados do produto.
+
+## Organização e tarefas (Plano)
+- O restante da demonstração (entrada demonstrativa, avaliação simulada e telas próprias) fica em `web/src/app/demo/`, para ser retirado de uma vez antes do piloto.
+- T-13: visual, entrada, painel e trilhas. Revisão normal.
+- T-14: cinco etapas, resultado e recompensa, primeiro no Back-end. Revisão normal.
+- T-15: outros quatro papéis, mapa de habilidades e reiniciar. Revisão normal.
+
+## Veja também
+As tarefas T-13 a T-15 ainda não existem em `tasks/` (futuras). A segurança do piloto está em [security.md](security.md).
