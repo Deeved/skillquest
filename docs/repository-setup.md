@@ -3,7 +3,7 @@
 ## Como o projeto está organizado
 - **Uma pessoa, plano gratuito.** `@Deeved` é o dono do produto e o responsável técnico. Não há substituto: é um risco aceito.
 - **Repositório `skillquest` público.** No plano gratuito, a [proteção de ramo](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) vale para repositórios públicos.
-- **Repositório `skillquest-challenges` privado.** Gabaritos, testes obrigatórios e entregas de referência ficam somente nele.
+- **Repositório `skillquest-challenges` privado.** Gabaritos, testes obrigatórios e entregas de referência ficam somente nele. A exceção é o conteúdo fictício da demonstração ([demo.md](demo.md)), que nunca é usado no piloto.
 - **CI:** GitHub Actions, configurado na T-03. Nos repositórios públicos, os [executores padrão não têm custo](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 - **Sem aprovação obrigatória.** Quem abre um pedido de integração [não pode aprová-lo](https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews). A revisão é um compromisso: ler as mudanças antes de fazer o merge.
 

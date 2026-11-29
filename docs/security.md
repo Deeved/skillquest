@@ -3,6 +3,7 @@
 A regra de segurança dos desafios é a regra 8 de [product.md](product.md#regras-dos-desafios-decidido).
 O módulo de código está arquivado: veja [archived.md](archived.md).
 Os limites do ambiente de desenvolvimento estão na seção "Rede" do [README.md](../README.md#rede).
+A demonstração ([demo.md](demo.md)) roda só na web, sem API, e não segue as seções "Entrada" e "Login e permissões". As regras desta página valem para o piloto sem mudança.
 
 ## Segurança (Decidido)
 - No piloto, nada enviado pelo participante é executado.
@@ -14,6 +15,7 @@ Os limites do ambiente de desenvolvimento estão na seção "Rede" do [README.md
 - Nenhum segredo no código, nos logs ou nos testes.
 - A chave da API fica só no servidor, fora do navegador, do repositório e das conversas, e é diferente da usada no desenvolvimento.
 - Gabaritos, testes obrigatórios e entregas de referência ficam fora deste repositório e fora do alcance dos agentes de desenvolvimento.
+- Exceção limitada, só para o conteúdo de demonstração em `web/src/app/demo/content/`: veja [demo.md](demo.md#exceção-limitada-decidido). Não inclui nada do piloto.
 
 ## Avaliação (Decidido)
 - O agente sinaliza tentativas de manipulação. Com sinal de manipulação ou com dúvida, o resultado é "Ajustar", nunca "Aprovado". O participante não vê a sinalização.

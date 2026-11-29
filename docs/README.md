@@ -1,6 +1,6 @@
 # Documentos do SkillQuest
 
-Origem: texto aprovado pela pessoa responsável em 28/11/2026, versão do modelo de julgamento, com as decisões sobre avaliação, contestação, supervisão, tentativas, entrada e dados registradas na T-07, na mesma data. As decisões de 29/11/2026 sobre QA e PO, o teste com pessoas e o passo seguinte à primeira versão estão registradas na T-09.
+Origem: texto aprovado pela pessoa responsável em 28/11/2026, versão do modelo de julgamento, com as decisões sobre avaliação, contestação, supervisão, tentativas, entrada e dados registradas na T-07, na mesma data. As decisões de 29/11/2026 sobre QA e PO, o teste com pessoas e o passo seguinte à primeira versão estão registradas na T-09. As decisões de 29/11/2026 sobre a demonstração anterior ao piloto estão registradas na T-12.
 
 ## Como ler
 Nos arquivos de tema, as seções com conteúdo do produto e do projeto trazem o estado no título. Em open-items.md, só a seção “Pendências” lista itens pendentes; as demais são registros. Em proposals.md e archived.md, o próprio arquivo indica o estado. Seções de navegação, como “Veja também”, não têm estado.
@@ -17,6 +17,7 @@ Partes do repositório ainda descrevem o modelo antigo, com envio de código. As
 ## Índice
 - [product.md](product.md): objetivo, produto, desafio de desenvolvimento, uso de IA e regras dos desafios.
 - [first-version.md](first-version.md): o que entra na primeira versão, o passo seguinte e o teste com pessoas.
+- [demo.md](demo.md): demonstração anterior ao piloto e exceção limitada para o seu conteúdo.
 - [architecture.md](architecture.md): arquitetura.
 - [spend-limit.md](spend-limit.md): bloqueio de gasto.
 - [security.md](security.md): segurança.
