@@ -20,6 +20,17 @@
 :root {
   --font-text: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-title: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/*
+ * Temas, com as cores da referência (B-Aparencia). O serviço da demonstração põe data-theme
+ * em <html>; as prévias da tela Tema usam o mesmo atributo no próprio elemento.
+ * Os três blocos têm a mesma especificidade de :root e vêm depois dele, então Noturno e Alto
+ * contraste prevalecem. Todos os valores são literais: nenhuma variável de tema aponta para
+ * outra, para a prévia não herdar valores já calculados do tema em uso.
+ */
+:root,
+[data-theme='default'] {
   --bg: #ffffff;
   --surface: #f3f4f9;
   --tint: #eef0fd;
@@ -29,12 +40,14 @@
   --line: #d9dbea;
   --field-line: #6b7090;
   --primary: #3438a8;
+  --primary-hover: #23267a;
   --on-primary: #ffffff;
   --accent: #3438a8;
   --accent-hover: #23267a;
   --nav: #171a3a;
   --nav-text: #d5d8f5;
   --nav-strong: #ffffff;
+  --ok: #1e6b45;
   --ok-solid: #1e6b45;
   --on-ok: #ffffff;
   --warn: #7a4b00;
@@ -47,7 +60,85 @@
   --error: #a3161c;
   --error-bg: #fdecec;
   --focus: #a86f00; /* referência: #d18b00, escurecido para contraste 3:1 */
+  --marker: #d18b00;
+  --shadow: rgba(23, 26, 58, 0.14);
   color-scheme: light;
+}
+
+[data-theme='night'] {
+  --bg: #151829;
+  --surface: #1d2136;
+  --tint: #242946;
+  --chip: #2c3152;
+  --text: #e9ebf8;
+  --muted: #b0b5d4;
+  --line: #353b5f;
+  --field-line: #8c93bd;
+  --primary: #5459d6;
+  --primary-hover: #4347b8; /* mais escuro que --primary; 7,4:1 com o texto branco */
+  --on-primary: #ffffff;
+  --accent: #b3b8ff;
+  --accent-hover: #d5d8ff;
+  --nav: #0d0f1d;
+  --nav-text: #c9ccef;
+  --nav-strong: #ffffff;
+  --ok: #7fdba5;
+  --ok-solid: #1e6b45;
+  --on-ok: #ffffff;
+  --warn: #f4c36a;
+  --warn-bg: #3a2d0c;
+  --warn-fg: #ffe3a3;
+  --hero: #2a2e73;
+  --on-hero: #ffffff;
+  --amber: #ffe29a;
+  --on-amber: #33250a;
+  --error: #ffa8a8; /* --danger da referência */
+  --error-bg: #40181f; /* --danger-bg da referência */
+  --focus: #ffc247;
+  --marker: #ffe29a;
+  --shadow: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+[data-theme='high-contrast'] {
+  --bg: #000000;
+  --surface: #121212;
+  --tint: #1c1c1c;
+  --chip: #262626;
+  --text: #ffffff;
+  --muted: #ebebeb;
+  --line: #bdbdbd;
+  --field-line: #ffffff;
+  --primary: #ffe45c;
+  --primary-hover: #fff3b0;
+  --on-primary: #000000;
+  --accent: #ffe45c;
+  --accent-hover: #fff3b0;
+  --nav: #000000;
+  --nav-text: #ffffff;
+  --nav-strong: #ffffff;
+  --ok: #7cff9b;
+  --ok-solid: #7cff9b;
+  --on-ok: #000000;
+  --warn: #ffc266;
+  --warn-bg: #2b1c00;
+  --warn-fg: #ffe3b3;
+  --hero: #000000;
+  --on-hero: #ffffff;
+  --amber: #ffe45c;
+  --on-amber: #000000;
+  --error: #ffaaaa; /* --danger da referência */
+  --error-bg: #2e0000; /* --danger-bg da referência */
+  --focus: #00e5ff;
+  --marker: #ffe45c;
+  --shadow: rgba(255, 255, 255, 0.4);
+  color-scheme: dark;
+}
+
+/* O fundo da página acompanha o tema, também fora da área do conteúdo. */
+html {
+  background: var(--bg);
+  color: var(--text);
 }
 
 body {
@@ -187,6 +278,39 @@ main:focus-visible {
   stroke-linejoin: round;
 }
 
+/* Grupo "Configurações": botão que abre e fecha a lista; os ícones são decorativos. */
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-group-toggle {
+  width: 100%;
+  font-weight: 600;
+}
+
+.nav-label {
+  flex: 1;
+}
+
+.nav-item svg.chevron.open {
+  transform: rotate(180deg);
+}
+
+.nav-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 21px;
+  padding-left: 8px;
+  border-left: 2px solid var(--nav-text);
+}
+
+.nav-sub[hidden] {
+  display: none;
+}
+
 .side-nav .nav-item:focus-visible {
   outline-color: var(--amber);
 }
@@ -255,6 +379,16 @@ main:focus-visible {
     padding: 8px;
   }
 
+  .nav-group {
+    flex: 1 0 100%;
+  }
+
+  .nav-sub {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
   .page-header,
   .page-body,
   .account {
@@ -304,7 +438,7 @@ main:focus-visible {
 }
 
 .btn-primary:hover {
-  background: var(--accent-hover);
+  background: var(--primary-hover);
   color: var(--on-primary);
 }
 
@@ -423,7 +557,7 @@ main:focus-visible {
 
 .track-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(23, 26, 58, 0.14);
+  box-shadow: 0 6px 14px var(--shadow);
 }
 
 /* Selecionada: borda mais grossa, marcação e texto, além da cor. */
@@ -467,6 +601,7 @@ main:focus-visible {
   gap: 20px;
 }
 
+/* Fundo da ilustração da trilha: cor própria, igual em todos os temas. */
 .track-art {
   padding: 12px;
   border-radius: 8px;
@@ -531,7 +666,7 @@ main:focus-visible {
   width: 10px;
   height: 10px;
   margin-top: 7px;
-  background: #d18b00;
+  background: var(--marker);
   transform: rotate(45deg);
 }
 
@@ -1236,4 +1371,195 @@ fieldset[aria-invalid='true'] {
   background: var(--warn-bg);
   color: var(--warn-fg);
   font-weight: 600;
+}
+
+/* Tema. */
+.theme-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+/* Tema em uso: borda na cor de destaque e botão "Em uso" preenchido, além do texto. */
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 3px solid var(--line);
+  border-radius: 10px;
+}
+
+.theme-card.in-use {
+  border-color: var(--accent);
+}
+
+.theme-text {
+  flex: 1;
+}
+
+.theme-text h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.theme-text p,
+.theme-page > p {
+  margin: 0;
+}
+
+.theme-status {
+  font-weight: 600;
+}
+
+/*
+ * Prévia decorativa: o elemento tem o próprio data-theme e define aqui fundo e texto
+ * (o color-scheme vem do bloco do tema), sem herdar do tema em uso.
+ */
+.theme-preview {
+  display: flex;
+  min-height: 196px;
+  overflow: hidden;
+  border: 1px solid var(--field-line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.preview-nav {
+  flex: none;
+  width: 56px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--nav);
+}
+
+.preview-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--nav-text);
+  opacity: 0.6;
+}
+
+.preview-bar.strong {
+  height: 10px;
+  background: var(--primary);
+  opacity: 1;
+}
+
+.preview-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.preview-title {
+  font-family: var(--font-title);
+  font-size: 17px;
+}
+
+.preview-item {
+  padding: 8px 10px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.preview-small {
+  font-size: 13px;
+}
+
+.preview-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.preview-ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.preview-warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.preview-button {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/*
+ * Alto contraste, só quando é o tema da página (não vale para as prévias): bordas brancas
+ * separam áreas com o mesmo fundo preto, links sublinhados e estados que não dependem só de cor.
+ */
+:root[data-theme='high-contrast'] .topbar {
+  border-bottom: 2px solid var(--nav-strong);
+}
+
+:root[data-theme='high-contrast'] .side-nav {
+  border-right: 2px solid var(--nav-strong);
+}
+
+:root[data-theme='high-contrast'] .hero {
+  border: 2px solid var(--on-hero);
+}
+
+:root[data-theme='high-contrast'] a:not(.nav-item):not(.btn-primary) {
+  text-decoration: underline;
+}
+
+/* Hover: sublinhado, porque a troca de fundo ou de cor quase não aparece no preto. */
+:root[data-theme='high-contrast'] .nav-item:hover,
+:root[data-theme='high-contrast'] .btn-primary:hover,
+:root[data-theme='high-contrast'] .btn-secondary:hover:enabled,
+:root[data-theme='high-contrast'] .toggle:hover,
+:root[data-theme='high-contrast'] .step-button:hover:enabled:not([aria-current='step']) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Item atual, etapa atual e opção marcada: além do preenchimento, anel interno e sublinhado grosso. */
+:root[data-theme='high-contrast'] .nav-item.active,
+:root[data-theme='high-contrast'] .toggle[aria-pressed='true'],
+:root[data-theme='high-contrast'] .step-button[aria-current='step'] {
+  box-shadow: inset 0 0 0 3px var(--bg);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* Desabilitado (etapa fechada, botão sem ação): borda tracejada. */
+:root[data-theme='high-contrast'] .btn-secondary:disabled,
+:root[data-theme='high-contrast'] .step-button:disabled {
+  border-style: dashed;
+}
+
+/* Etapa atual da trilha: traço mais grosso, além da cor. */
+:root[data-theme='high-contrast'] .step.current {
+  border-top-width: 8px;
+  padding-top: 6px;
+}
+
+@media (max-width: 700px) {
+  :root[data-theme='high-contrast'] .side-nav {
+    border-right: 0;
+    border-bottom: 2px solid var(--nav-strong);
+  }
 }

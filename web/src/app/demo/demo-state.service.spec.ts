@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import rawContent from './content/demo-content.json';
-import { DemoStateService } from './demo-state.service';
+import { DEMO_THEMES, DemoStateService } from './demo-state.service';
 
 describe('DemoStateService', () => {
   let state: DemoStateService;
@@ -82,6 +82,49 @@ describe('DemoStateService', () => {
     // Depois de reiniciar, tudo funciona de novo do começo.
     state.fillExample(ids[0], 'complete');
     expect(state.saveDecision(ids[0])).toBe('saved');
+  });
+
+  it('começa no tema Padrão e troca só para temas existentes', () => {
+    expect(state.theme()).toBe('default');
+    expect(DEMO_THEMES.map((t) => t.name)).toEqual(['Padrão', 'Noturno', 'Alto contraste']);
+    state.setTheme('night');
+    expect(state.theme()).toBe('night');
+    for (const invalid of ['', 'noturno', 'contraste', 'Padrão', 'escuro']) state.setTheme(invalid);
+    expect(state.theme()).toBe('night');
+    state.setTheme('high-contrast');
+    expect(state.theme()).toBe('high-contrast');
+  });
+
+  it('aplica o tema na raiz do documento', () => {
+    const root = document.documentElement;
+    TestBed.tick();
+    expect(root.getAttribute('data-theme')).toBe('default');
+    state.setTheme('high-contrast');
+    TestBed.tick();
+    expect(root.getAttribute('data-theme')).toBe('high-contrast');
+    state.setTheme('inexistente');
+    TestBed.tick();
+    expect(root.getAttribute('data-theme')).toBe('high-contrast');
+  });
+
+  it('mantém o tema depois de sair', () => {
+    state.signIn();
+    state.setTheme('night');
+    state.signOut();
+    TestBed.tick();
+    expect(state.theme()).toBe('night');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('night');
+  });
+
+  it('reiniciar volta ao tema Padrão, também na raiz do documento', () => {
+    state.signIn();
+    state.setTheme('high-contrast');
+    TestBed.tick();
+    state.reset();
+    TestBed.tick();
+    expect(state.theme()).toBe('default');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('default');
+    expect(state.signedIn()).toBe(true);
   });
 
   it('reiniciar sem entrada não entra', () => {

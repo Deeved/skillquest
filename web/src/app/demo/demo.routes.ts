@@ -6,6 +6,7 @@ import { DemoLayout } from './layout/demo-layout';
 import { LoginPage } from './login/login.page';
 import { MyWorkPage } from './my-work/my-work.page';
 import { ProfilePage } from './profile/profile.page';
+import { ThemePage } from './theme/theme.page';
 import { TracksPage } from './tracks/tracks.page';
 
 export const demoAuthGuard: CanActivateFn = () =>
@@ -26,6 +27,7 @@ export const demoRoutes: Routes = [
       },
       { path: 'trilhas', component: TracksPage, title: 'Trilhas · SkillQuest (demonstração)' },
       { path: 'perfil', component: ProfilePage, title: 'Perfil · SkillQuest (demonstração)' },
+      { path: 'tema', component: ThemePage, title: 'Tema · SkillQuest (demonstração)' },
       {
         path: 'desafio/:id',
         component: ChallengePage,

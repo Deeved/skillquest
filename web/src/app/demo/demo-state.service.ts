@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DOCUMENT, DestroyRef, Injectable, computed, effect, inject, signal } from '@angular/core';
 import {
   DEMO_APPROVED_EXAMPLE,
   DemoChallenge,
@@ -49,6 +49,23 @@ export interface DemoProgress {
 export type DemoSaveResult = 'saved' | 'missing-decision';
 export type DemoSubmitResult = 'result' | 'choose' | 'missing-reassessment' | 'same-decision';
 
+/** Temas da demonstração. O id vai para `data-theme` na raiz do documento. */
+export const DEMO_THEMES = [
+  { id: 'default', name: 'Padrão', description: 'Claro, com o índigo da marca.' },
+  {
+    id: 'night',
+    name: 'Noturno',
+    description: 'Azul escuro e suave, para ambientes com pouca luz.',
+  },
+  {
+    id: 'high-contrast',
+    name: 'Alto contraste',
+    description: 'Fundo preto, texto branco e destaques em amarelo, para facilitar a leitura.',
+  },
+] as const;
+export type DemoThemeId = (typeof DEMO_THEMES)[number]['id'];
+export const DEFAULT_THEME: DemoThemeId = 'default';
+
 const STEP_COUNT = 5;
 const STEP_FIELDS: Record<DemoTextField, number> = { invest: 1, just: 3, vnotes: 4, rejust: 5, ai: 5 };
 
@@ -68,7 +85,7 @@ const initialProgress = (): DemoProgress => ({
 
 /**
  * Estado da demonstração, só em memória: recarregar a página reinicia.
- * "Reiniciar demonstração" (reset) apaga tudo, menos a entrada.
+ * "Reiniciar demonstração" (reset) apaga tudo, menos a entrada, e volta ao tema Padrão.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoStateService {
@@ -78,6 +95,7 @@ export class DemoStateService {
   /** Trilha mostrada em /trilhas: começa na primeira do conteúdo (Back-end). */
   private readonly selectedTrackState = signal(FIRST_TRACK);
   private readonly animationsPausedState = signal(false);
+  private readonly themeState = signal<DemoThemeId>(DEFAULT_THEME);
 
   readonly signedIn = this.signedInState.asReadonly();
   readonly accountName = computed(() => (this.signedIn() ? DEMO_ACCOUNT.name : ''));
@@ -87,6 +105,15 @@ export class DemoStateService {
   /** Seleção e pausa ficam em memória e se mantêm ao navegar e ao sair, até recarregar ou reiniciar. */
   readonly selectedTrack = this.selectedTrackState.asReadonly();
   readonly animationsPaused = this.animationsPausedState.asReadonly();
+  /** Tema em uso: fica em memória, vale para todas as telas e se mantém ao sair. */
+  readonly theme = this.themeState.asReadonly();
+
+  constructor() {
+    // Todas as rotas da demonstração, inclusive a entrada, injetam este serviço.
+    const root = inject(DOCUMENT).documentElement;
+    effect(() => root.setAttribute('data-theme', this.themeState()));
+    inject(DestroyRef).onDestroy(() => root.removeAttribute('data-theme'));
+  }
 
   /** Entrada demonstrativa: aceita qualquer valor e não guarda a senha. */
   signIn(): void {
@@ -99,13 +126,20 @@ export class DemoStateService {
 
   /**
    * Reiniciar demonstração: apaga respostas, dicas, resultados, aprovações, trilha selecionada
-   * e pausa. A entrada continua.
+   * e pausa, e volta ao tema Padrão. A entrada continua.
    */
   reset(): void {
     this.progressState.set({});
     this.approvalsState.set({});
     this.selectedTrackState.set(FIRST_TRACK);
     this.animationsPausedState.set(false);
+    this.themeState.set(DEFAULT_THEME);
+  }
+
+  /** Troca o tema; id fora da lista é ignorado. Nada é gravado no navegador. */
+  setTheme(id: string): void {
+    const theme = DEMO_THEMES.find((t) => t.id === id);
+    if (theme) this.themeState.set(theme.id);
   }
 
   /** Troca a trilha mostrada; id fora do conteúdo é ignorado. */
