@@ -19,10 +19,11 @@ const CHILD_ENV = 'SKILLQUEST_CONTRACT_CHILD';
 const SUPPORT = ['check.mjs', 'helpers.mjs', 'fixtures/base.yaml', 'vendor/oas-3.1/schema.json'];
 const SUITES = [
   ['structure.test.mjs', 41],
-  ['participant.test.mjs', 22],
+  ['participant.test.mjs', 35],
   ['rules.test.mjs', 25],
-  ['contract.test.mjs', 10],
+  ['contract.test.mjs', 26],
   ['hardening.test.mjs', 21],
+  ['supervision.test.mjs', 130],
 ];
 
 // Roda as suítes e devolve as mensagens de falha (lista vazia = passou).

@@ -9,31 +9,33 @@ Não devem ser decididas nem completadas pelo agente. Se uma tarefa depender de 
 - Orçamento e limite de gasto do desenvolvimento.
 - Onde ficam as instruções do agente revisor e do assistente.
 - Adaptação de QA e PO ao formato de julgamento.
+- Orientações ao participante: validar para QA e PO.
 - Preparação e conferência humana do material do desafio novo (T-10).
 - Cronograma.
+- Datas de liberação dos desafios.
 - Supervisão humana: responsável, substituto e prazo de resposta.
+- Conferência da primeira aprovação: quem confere e em quanto tempo.
+- Conferência de aprovação humana: se há conferência quando a primeira aprovação já vem de uma pessoa.
+- Retorno alterado duas vezes: o que acontece se a conferência e uma contestação alterarem o retorno da mesma entrega.
+- Falha da avaliação: quantas novas tentativas ou quanto tempo antes de o caso ir para uma pessoa.
+- Aviso de falha: como o responsável será avisado de uma falha não resolvida.
+- Nova tentativa depois de aprovado: se quem já foi aprovado pode abrir nova tentativa.
+- Nova tentativa com contestação em análise: se, com contestação de "Ajustar" em análise, a pessoa pode abrir nova tentativa.
+- Prazo para abrir contestação: se existe.
 - Participantes do piloto e do ensaio.
 - Hospedagem.
-- Acesso aos dados (inclusive perguntas ao assistente), prazo de retenção e políticas da empresa sobre envio de dados.
-- Tamanho mínimo da senha (8 caracteres é proposta) e validade do convite.
+- Políticas da empresa sobre envio de dados.
+- Dono do produto: como verá as perguntas e os relatos sem nome.
+- Pedido de exclusão dos dados: como a pessoa pede.
+- Cópias de segurança: como apagar delas os dados no prazo (depende da hospedagem).
+- Limite por origem do acesso: valores.
+- Senhas comuns ou vazadas: de onde vem a lista (uma lista local exige aprovação de dependência ou de dado; uma consulta externa usa a rede).
+- Normalização Unicode da senha.
+- Resposta do assistente acima de 1.500 caracteres: se é cortada ou tratada como falha.
 - Tela de trilhas, regras e rota de inscrição na API (proposta: construir com as demais trilhas).
 - Se os temas entram na primeira versão e se a escolha fica na conta ou no aparelho.
 - Licença do repositório e análise de licenças das dependências.
 - Triagem das vulnerabilidades das imagens.
-- Link para nova senha gerado pela supervisão: se é permitido, já que a recuperação automática fica para depois.
-- Relato de uso de IA: se é obrigatório e se o agente revisor o recebe.
-- Tentativas abertas ao mesmo tempo: se a pessoa pode ter mais de uma no mesmo desafio.
-- Etapa 5 em tentativas posteriores: como a avaliação a considera.
-- Critérios para o participante: se existe uma parte pública dos critérios.
-- Critérios privados na supervisão: o que a tela da supervisão mostra, já que o navegador nunca recebe critérios privados.
-- Tamanhos máximos: valores para pergunta, resposta do assistente e resposta do desafio, e onde ficam.
-- Limite de tentativas de entrada: valor e duração do bloqueio.
-- Efeito da contestação: estado da entrega, resultado e retorno anteriores e recompensa já liberada.
-- Contestações repetidas: se a pessoa pode contestar mais de uma vez a mesma entrega.
-- Justificativa da decisão humana: se o participante pode vê-la.
-- Papéis: se uma pessoa pode ser participante e supervisora ao mesmo tempo e se poderia revisar a própria entrega.
-- Material do desafio na revisão da supervisão: o cenário, a solução, os itens e a informação da etapa 5 não vêm em `GET /api/supervision/reviews/{reviewId}`.
-- Resposta da pessoa na contestação: `GET /api/supervision/appeals/{appealId}` não traz a resposta da pessoa.
 
 A tarefa T-10 ainda não existe em `tasks/` (futura).
 

@@ -541,14 +541,39 @@ export function listMarks(doc) {
 
 // Códigos específicos por operação, além das regras gerais (plano da T-05, partes 4e e 5c).
 export const SPECIFIC_ERRORS = {
-  acceptInvitation: { replace404: 'invitation_invalid', add: [['422', 'password_rejected']] },
+  acceptInvitation: {
+    replace404: 'invitation_invalid',
+    add: [
+      ['422', 'password_rejected'],
+      ['429', 'too_many_requests'],
+    ],
+  },
+  acceptPasswordReset: {
+    replace404: 'reset_link_invalid',
+    add: [
+      ['422', 'password_rejected'],
+      ['429', 'too_many_requests'],
+    ],
+  },
   createSession: {
     add: [
       ['401', 'invalid_credentials'],
-      ['429', 'too_many_attempts'],
+      ['429', 'too_many_requests'],
     ],
   },
-  releaseHint: { add: [['409', 'no_hints_left']] },
+  getChallenge: { add: [['409', 'challenge_locked']] },
+  releaseHint: {
+    add: [
+      ['409', 'no_hints_left'],
+      ['409', 'challenge_locked'],
+    ],
+  },
+  startAttempt: {
+    add: [
+      ['409', 'attempt_already_open'],
+      ['409', 'challenge_locked'],
+    ],
+  },
   saveDraft: { add: [['409', 'decision_already_saved']] },
   saveDecision: { add: [['409', 'decision_already_saved']] },
   getNewInformation: { add: [['409', 'decision_not_saved']] },
@@ -567,8 +592,20 @@ export const SPECIFIC_ERRORS = {
       ['503', 'assistant_unavailable'],
     ],
   },
-  createAppeal: { add: [['409', 'submission_not_completed']] },
-  decideReview: { add: [['409', 'case_not_awaiting']] },
+  createAppeal: {
+    add: [
+      ['409', 'submission_not_completed'],
+      ['409', 'appeal_already_exists'],
+    ],
+  },
+  decideFailure: { add: [['409', 'case_not_open']] },
+  checkFirstApproval: { add: [['409', 'case_not_open']] },
+  decideAppeal: {
+    add: [
+      ['409', 'case_not_open'],
+      ['409', 'approval_not_removable'],
+    ],
+  },
 };
 
 // Operações que o contrato real precisa ter: método e caminho, e o x-used-by esperado.
@@ -578,6 +615,7 @@ const ANY = ['Participante', 'Supervisão'];
 const NONE = ['Sem sessão'];
 export const REQUIRED_OPERATIONS = {
   acceptInvitation: ['post /api/invitations/{token}/accept', NONE],
+  acceptPasswordReset: ['post /api/password-resets/{token}', NONE],
   getSession: ['get /api/session', ANY],
   createSession: ['post /api/session', NONE],
   deleteSession: ['delete /api/session', ANY],
@@ -596,9 +634,12 @@ export const REQUIRED_OPERATIONS = {
   createAppeal: ['post /api/submissions/{submissionId}/appeal', P],
   getProfile: ['get /api/profile', P],
   getSupervisionQueue: ['get /api/supervision/queue', S],
-  getSupervisionReview: ['get /api/supervision/reviews/{reviewId}', S],
-  decideReview: ['post /api/supervision/reviews/{reviewId}/decision', S],
+  getSupervisionFailure: ['get /api/supervision/failures/{failureId}', S],
+  decideFailure: ['post /api/supervision/failures/{failureId}/decision', S],
+  getSupervisionFirstApproval: ['get /api/supervision/first-approvals/{checkId}', S],
+  checkFirstApproval: ['post /api/supervision/first-approvals/{checkId}/check', S],
   getSupervisionAppeal: ['get /api/supervision/appeals/{appealId}', S],
+  decideAppeal: ['post /api/supervision/appeals/{appealId}/decision', S],
   createInvitation: ['post /api/supervision/invitations', S],
 };
 
@@ -737,6 +778,9 @@ export const FORBIDDEN_FIELD_PARTS = [
   'cost',
   'token',
   'spend',
+  'manipulat',
+  'flag',
+  'cause',
 ];
 
 // Exceções exatas: operação, status e caminho do campo, com o motivo.
@@ -751,6 +795,10 @@ export const FORBIDDEN_FIELD_EXCEPTIONS = new Map([
   ['getAttempt 200 $.draft.decision.justification', 'texto da própria pessoa'],
   ['saveDraft 200 $.draft.decision.justification', 'texto da própria pessoa'],
   ['saveDecision 201 $.decision.justification', 'texto da própria pessoa'],
+  ['getAttempt 200 $.decision.decision.justification', 'primeira decisão da própria pessoa'],
+  ['getAttempt 200 $.reassessment.justification', 'etapa 5 da própria pessoa'],
+  ['saveDraft 200 $.decision.decision.justification', 'primeira decisão da própria pessoa'],
+  ['saveDraft 200 $.reassessment.justification', 'etapa 5 da própria pessoa'],
 ]);
 
 // Único lugar em que o texto da etapa 5 pode aparecer.
@@ -901,6 +949,515 @@ export function checkParticipant(doc) {
   return problems;
 }
 
+// ---------- campos das respostas (supervisão e campos exigidos) ----------
+
+// Percorre um esquema de resposta e devolve os campos: "$.a.b" (obrigatório) ou "$.a.b?"
+// (opcional). Os ramos de oneOf/anyOf/allOf somam campos. Exige esquemas fechados e só as
+// palavras da lista; o que não estiver nela vira problema com o código indicado.
+export function collectFields(doc, schema, ctx, unsupportedCode) {
+  const fields = new Set();
+  const names = [];
+  const problems = [];
+  const push = (where, msg) => problems.push(problem(unsupportedCode, `${ctx} ${where}`, msg));
+  const walk = (node, path, stack) => {
+    if (!isObj(node)) return push(path, 'esquema booleano ou inválido');
+    const keys = Object.keys(node);
+    if (typeof node.$ref === 'string') {
+      const extra = keys.filter((k) => k !== '$ref' && k !== 'description');
+      if (extra.length) push(path, `$ref com ${extra.join(', ')}`);
+      if (stack.includes(node.$ref)) return push(path, `ciclo em ${node.$ref}`);
+      const target = resolvePointer(doc, node.$ref);
+      if (target === undefined) return push(path, `não resolve ${node.$ref}`);
+      return walk(target, path, [...stack, node.$ref]);
+    }
+    const comb = COMBINATORS.filter((c) => c in node);
+    if (comb.length) {
+      const extra = keys.filter((k) => !comb.includes(k) && !ANNOTATIONS.includes(k));
+      if (comb.length > 1 || extra.length) {
+        return push(path, `combinação com ${[...comb, ...extra].join(', ')}`);
+      }
+      const branches = node[comb[0]];
+      if (!Array.isArray(branches) || branches.length === 0) return push(path, `${comb[0]} vazio`);
+      return branches.forEach((b) => walk(b, path, stack));
+    }
+    const type = node.type;
+    if (typeof type !== 'string' || !(type in ALLOWED_KEYS)) {
+      return push(path, `tipo ausente ou não suportado: ${JSON.stringify(type)}`);
+    }
+    // contains só restringe os valores da lista; não acrescenta campos.
+    const allowed = type === 'array' ? [...ALLOWED_KEYS.array, 'contains'] : ALLOWED_KEYS[type];
+    const extra = keys.filter((k) => !allowed.includes(k));
+    if (extra.length) push(path, `palavras fora da lista: ${extra.join(', ')}`);
+    if (type === 'array') {
+      if (!isObj(node.items)) return push(path, 'array sem items de esquema');
+      return walk(node.items, `${path}[]`, stack);
+    }
+    if (type !== 'object') return;
+    if (node.additionalProperties !== false) push(path, 'objeto sem additionalProperties: false');
+    if (!isObj(node.properties)) return push(path, 'objeto sem properties');
+    const required = Array.isArray(node.required) ? node.required : [];
+    for (const [name, child] of Object.entries(node.properties)) {
+      const fieldPath = `${path}.${name}`;
+      fields.add(required.includes(name) ? fieldPath : `${fieldPath}?`);
+      names.push({ name, path: fieldPath });
+      walk(child, fieldPath, stack);
+    }
+  };
+  walk(schema, '$', []);
+  return { fields, names, problems };
+}
+
+// Esquema JSON da resposta de uma operação num status (ou undefined).
+function responseSchema(doc, op, status) {
+  const r = deref(doc, op.responses?.[status]);
+  return r?.content?.['application/json']?.schema;
+}
+
+const isSupervisionOp = (o) => {
+  const u = o.op['x-used-by'] ?? [];
+  return u.includes('Supervisão') && !u.includes('Participante') && !u.includes(NO_SESSION);
+};
+
+// Trechos recusados nos nomes de campo das respostas da supervisão (minúsculas, sem _ e -):
+// relato de uso de IA, assistente, gabarito e critérios privados, e identificação da pessoa.
+export const SUPERVISION_FORBIDDEN_PARTS = [
+  'aiusage',
+  'usage',
+  'assistant',
+  'question',
+  'answer',
+  'gabarito',
+  'rubric',
+  'expected',
+  'correct',
+  'reference',
+  'requiredtest',
+  'mandatorytest',
+  'private',
+  'hidden',
+  'hint',
+  'criteriontext',
+  'criteriondescription',
+  'email',
+  'name',
+];
+
+// Exceções exatas: operação, status e caminho do campo, com o motivo.
+export const SUPERVISION_FORBIDDEN_EXCEPTIONS = new Map([
+  ['getSupervisionFirstApproval 200 $.check.corrections', 'tipos de correção da conferência'],
+  ['getSupervisionFirstApproval 200 $.check.correctedFeedback', 'retorno corrigido na conferência'],
+]);
+
+// Lista exata dos campos de cada resposta de sucesso da supervisão. Qualquer campo fora dela
+// falha (supervision_fields), e qualquer campo dela que sumir falha (field_missing).
+const MATERIAL = [
+  '$.material',
+  '$.material.challengeId',
+  '$.material.challengeVersion',
+  '$.material.title',
+  '$.material.request',
+  '$.material.scenario',
+  '$.material.aiSolution',
+  '$.material.evidence',
+  '$.material.evidence[].id',
+  '$.material.evidence[].title',
+  '$.material.evidence[].content',
+  '$.material.items',
+  '$.material.items[].id',
+  '$.material.items[].text',
+  '$.material.newInformation',
+];
+const RESPONSE = [
+  '$.response',
+  '$.response.decision',
+  '$.response.decision.investigate',
+  '$.response.decision.investigate.notes',
+  '$.response.decision.concerns',
+  '$.response.decision.concerns[].itemIds',
+  '$.response.decision.concerns[].risk',
+  '$.response.decision.concerns[].consequence',
+  '$.response.decision.decision',
+  '$.response.decision.decision.choice',
+  '$.response.decision.decision.justification',
+  '$.response.decision.verification',
+  '$.response.decision.verification.itemIds',
+  '$.response.decision.verification.notes',
+  '$.response.decision.savedAt',
+  '$.response.reassessment',
+  '$.response.reassessment.outcome',
+  '$.response.reassessment.choice',
+  '$.response.reassessment.justification',
+];
+const CRITERIA = [
+  '$.criteria',
+  '$.criteria[].criterionId',
+  '$.criteria[].assessment',
+  '$.criteria[].excerpt',
+];
+const HUMAN_DECISION = [
+  '$.decision',
+  '$.decision.result',
+  '$.decision.feedback',
+  '$.decision.justification',
+  '$.decision.decidedAt',
+];
+const RECORDED = ['$.id', '$.decidedAt'];
+export const SUPERVISION_FIELDS = {
+  'getSupervisionQueue 200': [
+    '$.cases',
+    '$.cases[].kind',
+    '$.cases[].id',
+    '$.cases[].submissionId',
+    '$.cases[].cause',
+    '$.cases[].appealedResult',
+    '$.cases[].createdAt',
+  ],
+  'getSupervisionFailure 200': [
+    '$.id',
+    '$.state',
+    '$.cause',
+    '$.submissionId',
+    '$.createdAt',
+    ...MATERIAL,
+    ...RESPONSE,
+    ...HUMAN_DECISION,
+  ],
+  'decideFailure 201': RECORDED,
+  'getSupervisionFirstApproval 200': [
+    '$.id',
+    '$.state',
+    '$.submissionId',
+    '$.createdAt',
+    ...MATERIAL,
+    ...RESPONSE,
+    ...CRITERIA,
+    '$.result',
+    '$.feedback',
+    '$.check',
+    '$.check.outcome',
+    '$.check.corrections',
+    '$.check.correctedFeedback',
+    '$.check.justification',
+    '$.check.justification?',
+    '$.check.checkedAt',
+  ],
+  'checkFirstApproval 201': RECORDED,
+  'getSupervisionAppeal 200': [
+    '$.id',
+    '$.state',
+    '$.submissionId',
+    '$.reason',
+    '$.createdAt',
+    '$.appealedResult',
+    '$.appealedFeedback',
+    ...MATERIAL,
+    ...RESPONSE,
+    ...CRITERIA,
+    '$.manipulationFlagged',
+    ...HUMAN_DECISION,
+  ],
+  'decideAppeal 201': RECORDED,
+  'createInvitation 201': ['$.link', '$.expiresAt'],
+};
+
+// Lista exata dos campos das respostas de erro (status que não é 2xx, inclusive default) das
+// operações da supervisão: o formato de erro atual. O 422 validation_failed também traz field.
+export const SUPERVISION_ERROR_FIELDS = ['$.reason', '$.message'];
+export const SUPERVISION_ERROR_FIELDS_422 = ['$.reason', '$.message', '$.field'];
+
+// Campos obrigatórios em toda variação (cada ramo de oneOf) da resposta indicada.
+export const SUPERVISION_REQUIRED_EVERY_VARIANT = {
+  'getSupervisionFailure 200': [
+    'id',
+    'state',
+    'cause',
+    'submissionId',
+    'createdAt',
+    'material',
+    'response',
+  ],
+  'getSupervisionFirstApproval 200': [
+    'id',
+    'state',
+    'submissionId',
+    'createdAt',
+    'material',
+    'response',
+    'criteria',
+    'result',
+    'feedback',
+  ],
+  'getSupervisionAppeal 200': [
+    'id',
+    'state',
+    'submissionId',
+    'reason',
+    'createdAt',
+    'appealedResult',
+    'appealedFeedback',
+    'material',
+    'response',
+    'criteria',
+    'manipulationFlagged',
+  ],
+};
+
+// Variações de um esquema de resposta: os ramos de oneOf (já resolvidos) ou o próprio esquema.
+function variants(doc, schema) {
+  const s = deref(doc, schema);
+  if (isObj(s) && Array.isArray(s.oneOf)) return s.oneOf.map((b) => deref(doc, b));
+  return [s];
+}
+
+export function checkSupervision(doc, { exact = false } = {}) {
+  const problems = [];
+  const seen = new Set();
+  for (const o of operations(doc).filter(isSupervisionOp)) {
+    for (const [st, resp] of Object.entries(o.op.responses ?? {})) {
+      const ctx = `${o.id} ${st}`;
+      const r = deref(doc, resp);
+      for (const type of Object.keys(isObj(r?.content) ? r.content : {})) {
+        if (type !== 'application/json') {
+          problems.push(
+            problem('supervision_unsupported', `${ctx} ${type}`, 'só application/json é aceito'),
+          );
+        }
+      }
+      const schema = r?.content?.['application/json']?.schema;
+      if (schema === undefined) {
+        if (st !== '204') problems.push(problem('supervision_unsupported', ctx, 'sem schema'));
+        continue;
+      }
+      const { fields, names, problems: ps } = collectFields(
+        doc,
+        schema,
+        ctx,
+        'supervision_unsupported',
+      );
+      problems.push(...ps);
+      for (const { name, path } of names) {
+        const key = `${ctx} ${path}`;
+        const norm = name.toLowerCase().replace(/[_-]/g, '');
+        if (
+          SUPERVISION_FORBIDDEN_PARTS.some((f) => norm.includes(f)) &&
+          !SUPERVISION_FORBIDDEN_EXCEPTIONS.has(key) &&
+          !seen.has(key)
+        ) {
+          seen.add(key);
+          problems.push(problem('supervision_forbidden_field', key, `campo recusado: ${name}`));
+        }
+      }
+      if (!exact) continue;
+      const want = /^2\d\d$/.test(st)
+        ? SUPERVISION_FIELDS[ctx]
+        : st === '422'
+          ? SUPERVISION_ERROR_FIELDS_422
+          : SUPERVISION_ERROR_FIELDS;
+      if (!want) {
+        problems.push(problem('supervision_fields', ctx, 'resposta sem lista exata de campos'));
+        continue;
+      }
+      const wantSet = new Set(want);
+      for (const f of fields) {
+        if (!wantSet.has(f)) problems.push(problem('supervision_fields', `${ctx} ${f}`, 'campo fora da lista'));
+      }
+      for (const f of wantSet) {
+        if (!fields.has(f)) problems.push(problem('field_missing', `${ctx} ${f}`, 'campo da lista ausente'));
+      }
+    }
+  }
+  if (exact) {
+    const ops = new Map(operations(doc).map((o) => [o.id, o]));
+    for (const [ctx, names] of Object.entries(SUPERVISION_REQUIRED_EVERY_VARIANT)) {
+      const [id, st] = ctx.split(' ');
+      const schema = ops.get(id) && responseSchema(doc, ops.get(id).op, st);
+      if (schema === undefined) {
+        problems.push(problem('field_missing', ctx, 'resposta ausente'));
+        continue;
+      }
+      variants(doc, schema).forEach((v, i) => {
+        const required = Array.isArray(v?.required) ? v.required : [];
+        for (const n of names) {
+          if (!required.includes(n) || !isObj(v?.properties?.[n])) {
+            problems.push(
+              problem('field_not_required', `${ctx} variação ${i} ${n}`, 'deve ser obrigatório'),
+            );
+          }
+        }
+      });
+    }
+    for (const ctx of Object.keys(SUPERVISION_FIELDS)) {
+      const [id, st] = ctx.split(' ');
+      const o = ops.get(id);
+      if (!o || !isSupervisionOp(o) || o.op.responses?.[st] === undefined) {
+        problems.push(problem('field_missing', ctx, 'resposta da lista ausente'));
+      }
+    }
+  }
+  return problems;
+}
+
+// Campos que as decisões da T-07 exigem nas respostas ao participante (e quem não tem sessão).
+// "$.a" obrigatório, "$.a?" opcional.
+export const REQUIRED_FIELDS = {
+  'getChallenge 200': ['$.challengeVersion'],
+  'getDashboard 200': ['$.tracks[].currentChallenge.available'],
+  'startAttempt 201': ['$.challengeVersion'],
+  'getAttempt 200': ['$.challengeVersion', '$.decision?', '$.reassessment?'],
+  'getSubmission 200': [
+    '$.appeal?',
+    '$.appeal.id',
+    '$.appeal.state',
+    '$.appeal.createdAt',
+    '$.appeal.decidedAt',
+    '$.appeal.appealedResult',
+  ],
+  'createAppeal 201': ['$.state'],
+};
+
+export function checkRequiredFields(doc) {
+  const problems = [];
+  const ops = new Map(operations(doc).map((o) => [o.id, o]));
+  for (const [ctx, want] of Object.entries(REQUIRED_FIELDS)) {
+    const [id, st] = ctx.split(' ');
+    const schema = ops.get(id) && responseSchema(doc, ops.get(id).op, st);
+    if (schema === undefined) {
+      problems.push(problem('field_missing', ctx, 'resposta ausente'));
+      continue;
+    }
+    const { fields } = collectFields(doc, schema, ctx, 'participant_unsupported');
+    for (const f of want) {
+      if (!fields.has(f)) problems.push(problem('field_missing', `${ctx} ${f}`, 'campo ausente'));
+    }
+  }
+  return problems;
+}
+
+// Propriedades exatas de cada ramo (oneOf) da entrega e da contestação vistas pelo
+// participante. Qualquer propriedade a mais ou a menos falha (D3: a causa da falha nunca vai
+// ao participante).
+export const PARTICIPANT_BRANCH_PROPERTIES = {
+  ParticipantSubmission: [
+    ['id', 'state', 'updatedAt'],
+    ['id', 'state', 'updatedAt', 'result', 'feedback', 'appeal'],
+  ],
+  ParticipantAppeal: [
+    ['id', 'state', 'createdAt'],
+    ['id', 'state', 'createdAt', 'decidedAt', 'appealedResult'],
+  ],
+};
+
+export function checkParticipantBranches(doc) {
+  const problems = [];
+  for (const [name, branches] of Object.entries(PARTICIPANT_BRANCH_PROPERTIES)) {
+    const ptr = `/components/schemas/${name}`;
+    const oneOf = doc?.components?.schemas?.[name]?.oneOf;
+    if (!Array.isArray(oneOf) || oneOf.length !== branches.length) {
+      problems.push(problem('participant_branch', ptr, `esperados ${branches.length} ramos de oneOf`));
+      continue;
+    }
+    branches.forEach((want, i) => {
+      const got = Object.keys(deref(doc, oneOf[i])?.properties ?? {});
+      for (const k of got) {
+        if (!want.includes(k)) {
+          problems.push(problem('participant_branch', `${ptr}/oneOf/${i}/properties/${k}`, 'propriedade a mais'));
+        }
+      }
+      for (const k of want) {
+        if (!got.includes(k)) {
+          problems.push(problem('participant_branch', `${ptr}/oneOf/${i}/properties/${k}`, 'propriedade ausente'));
+        }
+      }
+    });
+  }
+  return problems;
+}
+
+// ---------- tamanhos máximos ----------
+
+// Valores decididos (docs/security.md, "Tamanhos máximos"). NOT_BLANK: não vazio nem só espaços.
+const NOT_BLANK = '\\S';
+export const LIMITS = {
+  AnswerText: { type: 'string', maxLength: 2000, pattern: NOT_BLANK },
+  DraftText: { type: 'string', maxLength: 2000 },
+  AiUsageText: { type: 'string', maxLength: 2000 },
+  AssistantQuestionText: { type: 'string', maxLength: 500, pattern: NOT_BLANK },
+  AssistantAnswerText: { type: 'string', maxLength: 1500 },
+  AppealReasonText: { type: 'string', maxLength: 1000, pattern: NOT_BLANK },
+  SupervisionText: { type: 'string', maxLength: 2000, pattern: NOT_BLANK },
+  NameText: { type: 'string', maxLength: 120, pattern: NOT_BLANK },
+  NewPassword: { type: 'string', minLength: 15, maxLength: 128 },
+  LoginPassword: { type: 'string', maxLength: 128 },
+  Concerns: { type: 'array', maxItems: 5 },
+  DraftConcerns: { type: 'array', maxItems: 5 },
+};
+
+// Onde cada limite precisa ser usado (ponteiro do $ref -> esquema esperado).
+const S_ = '/components/schemas';
+const RB = '/components/requestBodies';
+const J = 'content/application~1json/schema';
+export const LIMIT_USES = [
+  [`${S_}/Investigate/properties/notes`, 'AnswerText'],
+  [`${S_}/Concern/properties/risk`, 'AnswerText'],
+  [`${S_}/Concern/properties/consequence`, 'AnswerText'],
+  [`${S_}/DecisionStep/properties/justification`, 'AnswerText'],
+  [`${S_}/Verification/properties/notes`, 'AnswerText'],
+  [`${S_}/Reassessment/oneOf/0/properties/justification`, 'AnswerText'],
+  [`${S_}/Reassessment/oneOf/1/properties/justification`, 'AnswerText'],
+  [`${S_}/Reassessment/oneOf/0/properties/aiUsage`, 'AiUsageText'],
+  [`${S_}/Reassessment/oneOf/1/properties/aiUsage`, 'AiUsageText'],
+  [`${S_}/DraftInvestigate/properties/notes`, 'DraftText'],
+  [`${S_}/DraftConcern/properties/risk`, 'DraftText'],
+  [`${S_}/DraftConcern/properties/consequence`, 'DraftText'],
+  [`${S_}/DraftDecisionStep/properties/justification`, 'DraftText'],
+  [`${S_}/DraftVerification/properties/notes`, 'DraftText'],
+  [`${S_}/DecisionSteps/properties/concerns`, 'Concerns'],
+  [`${S_}/SavedDecision/properties/concerns`, 'Concerns'],
+  [`${S_}/DraftSteps/properties/concerns`, 'DraftConcerns'],
+  [`${RB}/AssistantQuestion/${J}/properties/question`, 'AssistantQuestionText'],
+  [`${S_}/AssistantExchange/properties/answer`, 'AssistantAnswerText'],
+  [`${S_}/AssistantHistory/properties/questions/items/properties/answer`, 'AssistantAnswerText'],
+  [`${RB}/Appeal/${J}/properties/reason`, 'AppealReasonText'],
+  [`${S_}/SupervisionDecision/properties/justification`, 'SupervisionText'],
+  [`${S_}/SupervisionDecision/properties/feedback`, 'SupervisionText'],
+  [`${S_}/FirstApprovalCheck/oneOf/0/properties/justification`, 'SupervisionText'],
+  [`${S_}/FirstApprovalCheck/oneOf/1/properties/justification`, 'SupervisionText'],
+  [`${S_}/FirstApprovalCheck/oneOf/1/properties/correctedFeedback`, 'SupervisionText'],
+  [`${S_}/FirstApprovalCheck/oneOf/2/properties/justification`, 'SupervisionText'],
+  [`${RB}/Invitation/${J}/properties/displayName`, 'NameText'],
+  [`${S_}/Account/properties/displayName`, 'NameText'],
+  [`${S_}/Challenge/properties/title`, 'NameText'],
+  [`${S_}/ChallengeVersionMaterial/properties/title`, 'NameText'],
+  [`${RB}/SetPassword/${J}/properties/password`, 'NewPassword'],
+  [`${RB}/CreateSession/${J}/properties/password`, 'LoginPassword'],
+];
+
+const LIMIT_KEYS = ['type', 'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems'];
+
+export function checkLimits(doc) {
+  const problems = [];
+  for (const [name, want] of Object.entries(LIMITS)) {
+    const ptr = `${S_}/${name}`;
+    const s = resolvePointer(doc, `#${ptr}`);
+    if (!isObj(s)) {
+      problems.push(problem('limit_mismatch', ptr, 'esquema ausente'));
+      continue;
+    }
+    for (const k of LIMIT_KEYS) {
+      if (s[k] !== want[k]) {
+        problems.push(problem('limit_mismatch', ptr, `${k} deve ser ${want[k]}; está ${s[k]}`));
+      }
+    }
+  }
+  for (const [ptr, name] of LIMIT_USES) {
+    const node = resolvePointer(doc, `#${ptr}`);
+    if (node?.$ref !== `#${S_}/${name}`) {
+      problems.push(problem('limit_mismatch', ptr, `deve apontar para ${name}`));
+    }
+  }
+  return problems;
+}
+
 // ---------- resultado final ----------
 
 export function checkFinalResult(doc) {
@@ -985,7 +1542,15 @@ export function checkProject(doc, { openItemsText, proposalsText, requireOperati
     ...checkRoutes(doc),
     ...checkParticipant(doc),
     ...checkFinalResult(doc),
-    ...(requireOperations ? checkRequiredOperations(doc) : []),
+    ...checkSupervision(doc, { exact: requireOperations }),
+    ...(requireOperations
+      ? [
+          ...checkRequiredOperations(doc),
+          ...checkRequiredFields(doc),
+          ...checkParticipantBranches(doc),
+          ...checkLimits(doc),
+        ]
+      : []),
   ];
 }
 

@@ -18,7 +18,7 @@ O desafio de código planejado antes ("A API que aceita tudo") fica arquivado co
 | Painel e página do desafio, com 3 dicas | Outras trilhas e os desafios 2 e 3 |
 | Resposta na tela e revisão do agente | Revisão de entregas de QA e PO |
 | Assistente com limite de perguntas e bloqueio de gasto | Módulo de código |
-| Supervisão: primeira revisão, dúvidas e contestações | Tela para criar e publicar desafios |
+| Supervisão: contestações, falhas não resolvidas e conferência da primeira aprovação | Tela para criar e publicar desafios |
 | Competência registrada e item de avatar liberado | Editor de avatar (usa um avatar pronto) |
 | Mapa de habilidades visível só para a própria pessoa | Escolha de quem vê o mapa |
 

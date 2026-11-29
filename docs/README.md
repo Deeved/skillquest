@@ -1,6 +1,6 @@
 # Documentos do SkillQuest
 
-Origem: texto aprovado pela pessoa responsável em 28/11/2026, versão do modelo de julgamento.
+Origem: texto aprovado pela pessoa responsável em 28/11/2026, versão do modelo de julgamento, com as decisões sobre avaliação, contestação, supervisão, tentativas, entrada e dados registradas na T-07, na mesma data.
 
 ## Como ler
 Nos arquivos de tema, as seções com conteúdo do produto e do projeto trazem o estado no título. Em open-items.md, só a seção “Pendências” lista itens pendentes; as demais são registros. Em proposals.md e archived.md, o próprio arquivo indica o estado. Seções de navegação, como “Veja também”, não têm estado.
