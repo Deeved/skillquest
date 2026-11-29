@@ -1,1 +1,2 @@
-/* You can add global styles to this file, and also import other style files */
+/* Estilos globais. O tema da demonstração é retirado com a pasta demo/ antes do piloto. */
+@import './app/demo/demo-theme.css';

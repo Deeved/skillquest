@@ -1,0 +1,36 @@
+<div class="shell">
+  <a class="skip-link" href="#conteudo" (click)="skipToContent($event)">Pular para o conteúdo</a>
+  <nav class="side-nav" aria-label="Principal">
+    <a
+      class="nav-item"
+      routerLink="/meu-trabalho"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="4" width="5" height="16" rx="1.5"></rect>
+        <rect x="9.5" y="4" width="5" height="11" rx="1.5"></rect>
+        <rect x="16" y="4" width="5" height="7" rx="1.5"></rect>
+      </svg>
+      <span>Meu trabalho</span>
+    </a>
+    <a class="nav-item" routerLink="/trilhas" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="6" cy="18" r="2.5"></circle>
+        <circle cx="18" cy="6" r="2.5"></circle>
+        <path d="M8.5 18H12V6h3.5"></path>
+      </svg>
+      <span>Trilhas</span>
+    </a>
+    <button type="button" class="nav-item" (click)="signOut()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"></path>
+      </svg>
+      <span>Sair</span>
+    </button>
+  </nav>
+  <main #conteudo id="conteudo" class="content" tabindex="-1">
+    <p class="account">Conta fictícia: <strong>{{ accountName() }}</strong></p>
+    <router-outlet />
+  </main>
+</div>

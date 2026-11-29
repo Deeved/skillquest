@@ -1,0 +1,17 @@
+<main class="login">
+  <section class="card login-card" aria-labelledby="login-title">
+    <h2 id="login-title">Entrar</h2>
+    <p class="warn" role="note">Demonstração: não digite uma senha real.</p>
+    <p>
+      Use a conta fictícia <strong>{{ account.email }}</strong> com qualquer senha de exemplo. Nada
+      é verificado nem guardado.
+    </p>
+    <form (submit)="signIn($event)">
+      <label for="login-email">E-mail</label>
+      <input id="login-email" name="email" type="email" autocomplete="off" [value]="account.email" />
+      <label for="login-password">Senha</label>
+      <input id="login-password" name="password" type="password" autocomplete="off" />
+      <button type="submit" class="btn-primary">Entrar</button>
+    </form>
+  </section>
+</main>

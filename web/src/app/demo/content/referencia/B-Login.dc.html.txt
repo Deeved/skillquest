@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Login</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>[data-theme]{--bg:#FFFFFF;--surface:#F3F4F9;--tint:#EEF0FD;--chip:#E5E7FA;--text:#1A1D2E;--muted:#4B5069;--line:#D9DBEA;--field-line:#6B7090;--primary:#3438A8;--on-primary:#FFFFFF;--accent:#3438A8;--accent-hover:#23267A;--nav:#171A3A;--nav-text:#D5D8F5;--nav-strong:#FFFFFF;--ok:#1E6B45;--ok-solid:#1E6B45;--on-ok:#FFFFFF;--ok-bg:#E6F5EC;--warn:#7A4B00;--warn-bg:#FFF3D1;--warn-fg:#4A3200;--danger:#8A1C1C;--danger-bg:#FDE8E8;--amber:#FFE29A;--on-amber:#33250A;--focus:#D18B00;--hero:#3438A8;--on-hero:#FFFFFF;color-scheme:light}[data-theme=noturno]{--bg:#151829;--surface:#1D2136;--tint:#242946;--chip:#2C3152;--text:#E9EBF8;--muted:#B0B5D4;--line:#353B5F;--field-line:#8C93BD;--primary:#5459D6;--on-primary:#FFFFFF;--accent:#B3B8FF;--accent-hover:#D5D8FF;--nav:#0D0F1D;--nav-text:#C9CCEF;--nav-strong:#FFFFFF;--ok:#7FDBA5;--ok-solid:#1E6B45;--on-ok:#FFFFFF;--ok-bg:#12301F;--warn:#F4C36A;--warn-bg:#3A2D0C;--warn-fg:#FFE3A3;--danger:#FFA8A8;--danger-bg:#40181F;--amber:#FFE29A;--on-amber:#33250A;--focus:#FFC247;--hero:#2A2E73;--on-hero:#FFFFFF;color-scheme:dark}[data-theme=contraste]{--bg:#000000;--surface:#121212;--tint:#1C1C1C;--chip:#262626;--text:#FFFFFF;--muted:#EBEBEB;--line:#BDBDBD;--field-line:#FFFFFF;--primary:#FFE45C;--on-primary:#000000;--accent:#FFE45C;--accent-hover:#FFF3B0;--nav:#000000;--nav-text:#FFFFFF;--nav-strong:#FFFFFF;--ok:#7CFF9B;--ok-solid:#7CFF9B;--on-ok:#000000;--ok-bg:#00230E;--warn:#FFC266;--warn-bg:#2B1C00;--warn-fg:#FFE3B3;--danger:#FFAAAA;--danger-bg:#2E0000;--amber:#FFE45C;--on-amber:#000000;--focus:#00E5FF;--hero:#000000;--on-hero:#FFFFFF;color-scheme:dark}input:not([type=radio]),textarea{background:var(--bg);color:var(--text)}input[type=radio]{accent-color:var(--primary)}mark{color:var(--on-amber)}[data-theme=contraste] a:not([style*=background]){text-decoration:underline!important}[data-theme=contraste] nav[aria-label=Principal]{border-right:2px solid #FFFFFF}[data-theme=contraste] .hero{border-bottom:2px solid #FFFFFF}body{margin:0}a{color:var(--accent)}a:hover{color:var(--accent-hover)}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}@media (max-width:700px){nav[aria-label=Principal]{flex-direction:row!important;flex-wrap:wrap}nav[aria-label=Principal]>div{flex:1 0 100%;padding-bottom:6px!important}.degrau{margin-top:0!important}}</style>
+</helmet>
+<div data-theme="{{ theme }}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; font-size: 15px; line-height: 1.5; background: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px 16px; box-sizing: border-box; gap: 20px">
+<div style="display: flex; align-items: center; gap: 10px; color: var(--nav-strong); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px"><svg viewBox="0 0 64 64" aria-hidden="true" style="width: 32px; height: 32px; flex: none"><rect width="64" height="64" rx="16" fill="#3438A8"></rect><path d="M14 50H30V35H46V27" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="14" cy="50" r="6" fill="#FFFFFF"></circle><circle cx="30" cy="35" r="6" fill="#FFFFFF"></circle><path d="M46 6l12 12-12 12-12-12z" fill="#FFE29A"></path></svg><span>SkillQuest</span></div>
+<main style="width: 100%; max-width: 480px; box-sizing: border-box; background: var(--bg); border-radius: 8px; border-top: 6px solid var(--amber); padding: 28px 32px; display: flex; justify-content: center">
+<div style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 16px">
+<a href="B-Entrada.dc.html" style="align-self: flex-start; padding: 10px 0">Voltar à página inicial</a>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 32px">Entrar</h1>
+<label for="email-b" style="font-weight: 600">E-mail
+<input id="email-b" type="email" autocomplete="off" placeholder="nome@exemplo.com" value="{{ email }}" onChange="{{ setEmail }}" style="display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 6px; font: inherit; background: var(--bg); color: var(--text); font-weight: 400"></label>
+<label for="senha-b" style="font-weight: 600">Senha
+<input id="senha-b" type="{{ passType }}" autocomplete="off" value="{{ pass }}" onChange="{{ setPass }}" style="display: block; box-sizing: border-box; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--field-line); border-radius: 6px; font: inherit; background: var(--bg); color: var(--text); font-weight: 400"></label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center">
+<button type="button" aria-pressed="{{ shown }}" onClick="{{ toggle }}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer">{{ toggleText }}</button>
+<button type="button" onClick="{{ forgot }}" style="min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; cursor: pointer">Esqueci minha senha</button>
+</div>
+<sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: var(--danger-bg); color: var(--danger); border-radius: 6px; padding: 12px 14px">{{ error }}</div></sc-if>
+<sc-if value="{{ hasInfo }}" hint-placeholder-val="{{ false }}"><div role="status" style="background: var(--chip); border-radius: 6px; padding: 12px 14px">No piloto, peça à supervisão um link para criar uma nova senha.</div></sc-if>
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ enter }}" style="min-height: 48px; border: 0; background: var(--primary); color: var(--on-primary); border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Entrar</button></sc-if>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><a href="B-Painel.dc.html" style="display: block; text-align: center; padding: 13px; background: var(--ok-solid); color: var(--on-ok); border-radius: 6px; font-weight: 600; text-decoration: none">Acesso simulado: ir para Meu trabalho</a></sc-if>
+<p style="margin: 0; color: var(--muted)">O acesso ao piloto é para participantes convidados.</p>
+<p style="margin: 0; background: var(--warn-bg); color: var(--warn-fg); border-radius: 6px; padding: 12px 14px">Protótipo: não digite uma senha real.</p>
+<button type="button" onClick="{{ lock }}" style="min-height: 44px; border: 0; background: transparent; color: var(--muted); font: inherit; text-decoration: underline; cursor: pointer">{{ lockLabel }}</button>
+</div>
+</main>
+<p style="margin: 0; color: var(--nav-text)">Suba de nível na prática</p>
+<div role="group" aria-label="Tema da plataforma" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--nav-text)"><span style="color: inherit; font-weight: 600; flex: none; padding: 12px 4px">Tema</span><sc-for list="{{ themes }}" as="th" hint-placeholder-count="3"><button type="button" aria-pressed="{{ th.pressed }}" onClick="{{ th.pick }}" style="min-height: 44px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--nav-text); background: {{ th.bg }}; color: {{ th.fg }}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{ th.label }}</button></sc-for></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Screen extends DCLogic {
+  constructor(props) { super(props); this.state = { email: '', pass: '', show: false, error: '', info: false, done: false, locked: false }; }
+  renderVals() {
+    const s = this.state;
+    return {
+      email: s.email, pass: s.pass,
+      passType: s.show ? 'text' : 'password',
+      shown: s.show ? 'true' : 'false',
+      toggleText: s.show ? 'Ocultar senha' : 'Mostrar senha',
+      error: s.locked ? 'Muitas tentativas. Espere 15 minutos e tente de novo.' : s.error, hasError: s.locked || s.error !== '', hasInfo: s.info,
+      lockLabel: s.locked ? 'Protótipo: voltar ao acesso normal' : 'Protótipo: ver espera após 5 erros', lock: () => this.setState({ locked: !this.state.locked, error: '', info: false, done: false, pass: '' }),
+      done: s.done, notDone: !s.done,
+      setEmail: (e) => this.setState({ email: e.target.value, error: '', done: false }),
+      setPass: (e) => this.setState({ pass: e.target.value, error: '', done: false }),
+      toggle: () => this.setState({ show: !this.state.show }),
+      forgot: () => this.setState({ info: true, error: '' }),
+      enter: () => {
+        const c = this.state;
+        if (c.locked) return;
+        if (!/^\S+@\S+\.\S+$/.test(c.email.trim())) this.setState({ error: 'Informe um e-mail válido.', info: false });
+        else if (!c.pass) this.setState({ error: 'Informe sua senha.', info: false });
+        else this.setState({ error: '', info: false, done: true });
+      }
+    };
+  }
+}
+const THEMES = [['padrao', 'Padrão'], ['noturno', 'Noturno'], ['contraste', 'Alto contraste']];
+const THEME_KEY = 'skillquest-tema';
+function readTheme() {
+  try { const v = window.localStorage.getItem(THEME_KEY); return THEMES.some((t) => t[0] === v) ? v : 'padrao'; } catch (e) { return 'padrao'; }
+}
+class Component extends Screen {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, this.state, { theme: readTheme() });
+    this.syncTheme = () => this.setState({ theme: readTheme() });
+  }
+  componentDidMount() { window.addEventListener('storage', this.syncTheme); }
+  componentWillUnmount() { window.removeEventListener('storage', this.syncTheme); }
+  renderVals() {
+    const current = this.state.theme;
+    return Object.assign({}, super.renderVals(), {
+      theme: current,
+      themes: THEMES.map(([id, label]) => ({
+        id, label, pressed: current === id ? 'true' : 'false',
+        bg: current === id ? 'var(--amber)' : 'transparent', fg: current === id ? 'var(--on-amber)' : 'var(--nav-text)',
+        pick: () => { try { window.localStorage.setItem(THEME_KEY, id); } catch (e) {} this.setState({ theme: id }); }
+      }))
+    });
+  }
+}
+</script>
+</body>
+</html>
