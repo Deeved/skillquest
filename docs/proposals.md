@@ -20,7 +20,7 @@
 - Contestação na entrega do participante, no contrato da T-07: `appeal` com estado `open` ou `decided`; a decidida traz `appealedResult`; 409 `appeal_already_exists` para a segunda contestação e 409 `approval_not_removable` quando a decisão tentaria retirar uma aprovação.
 - Bloqueio e tentativa aberta, no contrato da T-07: 409 `challenge_locked` em `getChallenge`, `releaseHint` e `startAttempt`; 409 `attempt_already_open` em `startAttempt`; `available` no painel.
 - Versão do desafio na tentativa, no contrato da T-07: `challengeVersion` em `Challenge`, `Attempt` e `AttemptCreated`.
-- Respostas da própria pessoa na tentativa, no contrato da T-07: depois do envio, `Attempt` traz `decision` e `reassessment`.
+- Respostas da própria pessoa na tentativa, no contrato da T-07: depois de gravada a primeira decisão, `Attempt` traz `decision`; depois do envio, também `reassessment`.
 - Nova senha, no contrato da T-07: `POST /api/password-resets/{token}` troca a senha, responde 204, não abre sessão e encerra as sessões; link inválido, usado ou vencido responde 404 `reset_link_invalid`, sem dizer qual.
 - Limite de entrada, no contrato da T-07: a espera depois de 5 erros e o limite por origem respondem 429 `too_many_requests`, com o mesmo corpo.
 - Tamanho máximo da senha, no contrato da T-07: 128 caracteres.

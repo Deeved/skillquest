@@ -67,6 +67,7 @@ paths:
         '401': { $ref: '#/components/responses/E401' }
         '403': { $ref: '#/components/responses/E403' }
         '404': { $ref: '#/components/responses/E404' }
+        '409': { $ref: '#/components/responses/E409Locked' }
         default: { $ref: '#/components/responses/E500' }
   /api/attempts/{attemptId}/decision:
     parameters:
@@ -138,11 +139,11 @@ paths:
         '401': { $ref: '#/components/responses/E401' }
         '404': { $ref: '#/components/responses/E404' }
         default: { $ref: '#/components/responses/E500' }
-  /api/supervision/reviews/{reviewId}/decision:
+  /api/supervision/failures/{failureId}/decision:
     parameters:
-      - $ref: '#/components/parameters/ReviewId'
+      - $ref: '#/components/parameters/FailureId'
     post:
-      operationId: decideReview
+      operationId: decideFailure
       summary: Decisão humana
       x-used-by: [Supervisão]
       parameters:
@@ -179,7 +180,7 @@ components:
     ChallengeId: { name: challengeId, in: path, required: true, schema: { type: string } }
     AttemptId: { name: attemptId, in: path, required: true, schema: { type: string } }
     SubmissionId: { name: submissionId, in: path, required: true, schema: { type: string } }
-    ReviewId: { name: reviewId, in: path, required: true, schema: { type: string } }
+    FailureId: { name: failureId, in: path, required: true, schema: { type: string } }
   responses:
     E400: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err400' } } } }
     E401: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err401' } } } }
@@ -191,6 +192,7 @@ components:
     E404: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err404' } } } }
     E409Saved: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409Saved' } } } }
     E409NotSaved: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409NotSaved' } } } }
+    E409Locked: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409Locked' } } } }
     E409Case: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err409Case' } } } }
     E415: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err415' } } } }
     E422: { description: x, content: { application/json: { schema: { $ref: '#/components/schemas/Err422' } } } }
@@ -279,8 +281,9 @@ components:
     Err404: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [not_found] } } }
     Err409Saved: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [decision_already_saved] } } }
     Err409NotSaved: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [decision_not_saved] } } }
-    Err409Case: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [case_not_awaiting] } } }
+    Err409Locked: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [challenge_locked] } } }
+    Err409Case: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [case_not_open] } } }
     Err415: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [unsupported_media_type] } } }
     Err422: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [validation_failed] } } }
-    Err429: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [too_many_attempts] } } }
+    Err429: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [too_many_requests] } } }
     Err500: { type: object, additionalProperties: false, required: [reason], properties: { reason: { type: string, enum: [internal] } } }

@@ -2,8 +2,13 @@
 // campos recusados, etapa 5 e retorno antes da conclusão.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FORBIDDEN_FIELD_EXCEPTIONS, checkParticipant } from './check.mjs';
-import { base, check, expectClean, expectProblem } from './helpers.mjs';
+import {
+  FORBIDDEN_FIELD_EXCEPTIONS,
+  PARTICIPANT_BRANCH_PROPERTIES,
+  checkParticipant,
+  checkParticipantBranches,
+} from './check.mjs';
+import { base, check, expectClean, expectProblem, real } from './helpers.mjs';
 
 const challenge = (d) => d.components.schemas.Challenge;
 
@@ -103,7 +108,7 @@ test('rota usada pelo participante e pela supervisão é percorrida', () => {
 test('rota só da supervisão não entra no percurso do participante', () => {
   const d = base();
   const s =
-    d.paths['/api/supervision/reviews/{reviewId}/decision'].post.responses['201'].content[
+    d.paths['/api/supervision/failures/{failureId}/decision'].post.responses['201'].content[
       'application/json'
     ].schema;
   s.properties.proposedFeedback = { type: 'string' };
@@ -179,4 +184,129 @@ test('ramo pendente com result falha com pending_exposes_result', () => {
     $ref: '#/components/schemas/FinalResult',
   };
   expectProblem(check(d), 'pending_exposes_result', 'getSubmission 200');
+});
+
+// ---- T-07 ----
+
+test('sinalização de manipulação na resposta ao participante falha', () => {
+  const d = base();
+  d.components.schemas.ParticipantSubmission.oneOf[1].properties.manipulationFlagged = {
+    type: 'boolean',
+  };
+  expectProblem(
+    checkParticipant(d),
+    'participant_forbidden_field',
+    'getSubmission 200 $.manipulationFlagged',
+  );
+});
+
+test('justificativa interna da supervisão na contestação do participante falha', () => {
+  const d = real();
+  d.components.schemas.ParticipantAppeal.oneOf[1].properties.justification = { type: 'string' };
+  expectProblem(
+    checkParticipant(d),
+    'participant_forbidden_field',
+    'getSubmission 200 $.appeal.justification',
+  );
+});
+
+test('cause e failureCause na entrega do participante falham pelo nome', () => {
+  for (const name of ['cause', 'failureCause']) {
+    for (const i of [0, 1]) {
+      const d = real();
+      d.components.schemas.ParticipantSubmission.oneOf[i].properties[name] = {
+        $ref: '#/components/schemas/FailureCause',
+      };
+      expectProblem(
+        checkParticipant(d),
+        'participant_forbidden_field',
+        `getSubmission 200 $.${name}`,
+      );
+    }
+  }
+});
+
+test('as exceções de campo recusado são exatamente as listadas', () => {
+  assert.deepEqual([...FORBIDDEN_FIELD_EXCEPTIONS.keys()].sort(), [
+    'askAssistant 201 $.answer',
+    'createSession 201 $.csrfToken',
+    'getAttempt 200 $.decision.decision.justification',
+    'getAttempt 200 $.draft.decision.justification',
+    'getAttempt 200 $.reassessment.justification',
+    'getSession 200 $.csrfToken',
+    'listAssistantQuestions 200 $.questions[].answer',
+    'saveDecision 201 $.decision.justification',
+    'saveDraft 200 $.decision.decision.justification',
+    'saveDraft 200 $.draft.decision.justification',
+    'saveDraft 200 $.reassessment.justification',
+  ]);
+});
+
+test('contrato real passa no percurso do participante', () => {
+  expectClean(checkParticipant(real()));
+});
+
+// ---- propriedades exatas da entrega e da contestação (D3) ----
+
+test('a lista exata dos ramos da entrega e da contestação é a decidida', () => {
+  assert.deepEqual(PARTICIPANT_BRANCH_PROPERTIES, {
+    ParticipantSubmission: [
+      ['id', 'state', 'updatedAt'],
+      ['id', 'state', 'updatedAt', 'result', 'feedback', 'appeal'],
+    ],
+    ParticipantAppeal: [
+      ['id', 'state', 'createdAt'],
+      ['id', 'state', 'createdAt', 'decidedAt', 'appealedResult'],
+    ],
+  });
+  expectClean(checkParticipantBranches(real()));
+});
+
+for (const [name, n] of [
+  ['ParticipantSubmission', 2],
+  ['ParticipantAppeal', 2],
+]) {
+  for (let i = 0; i < n; i++) {
+    test(`failureReason no ramo ${i} de ${name} falha com participant_branch`, () => {
+      const d = real();
+      d.components.schemas[name].oneOf[i].properties.failureReason = { type: 'string' };
+      expectProblem(
+        checkParticipantBranches(d),
+        'participant_branch',
+        `/components/schemas/${name}/oneOf/${i}/properties/failureReason`,
+      );
+    });
+  }
+}
+
+test('propriedade de nome neutro a mais na entrega pendente também falha', () => {
+  const d = real();
+  d.components.schemas.ParticipantSubmission.oneOf[0].properties.detail = { type: 'string' };
+  expectProblem(
+    checkParticipantBranches(d),
+    'participant_branch',
+    '/components/schemas/ParticipantSubmission/oneOf/0/properties/detail',
+  );
+});
+
+test('propriedade que some de um ramo falha com participant_branch', () => {
+  const d = real();
+  delete d.components.schemas.ParticipantAppeal.oneOf[1].properties.appealedResult;
+  expectProblem(
+    checkParticipantBranches(d),
+    'participant_branch',
+    '/components/schemas/ParticipantAppeal/oneOf/1/properties/appealedResult',
+  );
+});
+
+test('ramo a mais na entrega falha com participant_branch', () => {
+  const d = real();
+  d.components.schemas.ParticipantSubmission.oneOf.push(
+    structuredClone(d.components.schemas.ParticipantSubmission.oneOf[0]),
+  );
+  expectProblem(
+    checkParticipantBranches(d),
+    'participant_branch',
+    '/components/schemas/ParticipantSubmission',
+  );
 });
