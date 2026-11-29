@@ -120,6 +120,7 @@ describe('ProfilePage', () => {
       state.saveDecision(ids[4]);
       state.selectTrack(ids[3]);
       state.toggleAnimations();
+      state.setTheme('night');
       await open();
     };
 
@@ -132,11 +133,12 @@ describe('ProfilePage', () => {
       expect(button('Confirmar reinício')).toBeDefined();
       expect(button('Cancelar')).toBeDefined();
       expect(document.activeElement?.id).toBe('reiniciar-confirmacao');
+      expect(document.activeElement?.textContent).toContain('volta ao tema Padrão');
       expect(confirmSpy).not.toHaveBeenCalled();
       confirmSpy.mockRestore();
     });
 
-    it('cancelar não apaga nada e devolve o foco ao botão', async () => {
+    it('cancelar não apaga nada, mantém o tema e devolve o foco ao botão', async () => {
       await fillEverything();
       const before = {
         approvals: state.approvals(),
@@ -150,11 +152,13 @@ describe('ProfilePage', () => {
       expect(ids.map((id) => state.progress(id))).toEqual(before.progress);
       expect(state.selectedTrack()).toBe(ids[3]);
       expect(state.animationsPaused()).toBe(true);
+      expect(state.theme()).toBe('night');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('night');
       expect(router.url).toBe('/perfil');
       expectTracks([ids[0]]);
     });
 
-    it('confirmar apaga tudo, mantém a entrada e vai para Meu trabalho com foco no título', async () => {
+    it('confirmar apaga tudo, volta ao tema Padrão, mantém a entrada e vai para Meu trabalho com foco no título', async () => {
       await fillEverything();
       await click('Reiniciar demonstração');
       await click('Confirmar reinício');
@@ -169,6 +173,8 @@ describe('ProfilePage', () => {
       expect(state.approvals()).toEqual({});
       expect(state.selectedTrack()).toBe(ids[0]);
       expect(state.animationsPaused()).toBe(false);
+      expect(state.theme()).toBe('default');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('default');
       ids.forEach((id) => {
         expect(state.status(id)).toBe('none');
         const p = state.progress(id);

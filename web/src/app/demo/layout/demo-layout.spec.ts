@@ -25,7 +25,7 @@ describe('DemoLayout', () => {
     const items = Array.from(nav().querySelectorAll('a, button')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(items).toEqual(['Meu trabalho', 'Trilhas', 'Perfil', 'Sair']);
+    expect(items).toEqual(['Meu trabalho', 'Trilhas', 'Perfil', 'Configurações', 'Tema', 'Sair']);
   });
 
   it('marca a tela atual no menu', () => {
@@ -38,6 +38,75 @@ describe('DemoLayout', () => {
     const current = nav().querySelector('[aria-current="page"]');
     expect(current?.textContent?.trim()).toBe('Perfil');
     expect(current?.getAttribute('href')).toBe('/perfil');
+  });
+
+  describe('grupo Configurações', () => {
+    const toggle = () =>
+      Array.from(nav().querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Configurações',
+      )!;
+    const group = () => nav().querySelector('#menu-configuracoes') as HTMLElement;
+    const themeLink = () => group().querySelector('a') as HTMLAnchorElement;
+
+    it('é um botão que controla a lista, com ícones decorativos', () => {
+      expect(toggle().getAttribute('type')).toBe('button');
+      expect(toggle().getAttribute('aria-controls')).toBe('menu-configuracoes');
+      expect(toggle().querySelectorAll('svg')).toHaveLength(2);
+      toggle()
+        .querySelectorAll('svg')
+        .forEach((svg) => expect(svg.getAttribute('aria-hidden')).toBe('true'));
+      expect(themeLink().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      expect(themeLink().textContent?.trim()).toBe('Tema');
+      expect(themeLink().getAttribute('href')).toBe('/tema');
+    });
+
+    it('começa fechado fora das telas dele e abre e fecha pelo botão', async () => {
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(group().hidden).toBe(true);
+      toggle().click();
+      await harness.fixture.whenStable();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+      toggle().click();
+      await harness.fixture.whenStable();
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(group().hidden).toBe(true);
+    });
+
+    it('funciona por teclado: o botão nativo recebe foco e é acionado', async () => {
+      toggle().focus();
+      expect(document.activeElement).toBe(toggle());
+      // Enter e Espaço num <button> nativo disparam click; o teste simula esse click.
+      toggle().dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+      await harness.fixture.whenStable();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(themeLink().tabIndex).toBe(0);
+    });
+
+    it('fica aberto e marca Tema quando a tela atual é a de tema', async () => {
+      await harness.navigateByUrl('/tema');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+      const current = nav().querySelector('[aria-current="page"]');
+      expect(current).toBe(themeLink());
+      // Pode ser fechado, e volta a abrir ao chegar de novo na tela.
+      toggle().click();
+      await harness.fixture.whenStable();
+      expect(group().hidden).toBe(true);
+      await harness.navigateByUrl('/perfil');
+      expect(group().hidden).toBe(true);
+      await harness.navigateByUrl('/tema');
+      expect(group().hidden).toBe(false);
+    });
+
+    it('abre já na primeira carga quando a entrada é pela tela de tema', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter(demoRoutes)] });
+      TestBed.inject(DemoStateService).signIn();
+      harness = await RouterTestingHarness.create('/tema');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+    });
   });
 
   it('não repete a marca SkillQuest no menu', () => {

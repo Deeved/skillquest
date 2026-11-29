@@ -17,13 +17,24 @@ describe('Rotas da demonstração', () => {
     state = TestBed.inject(DemoStateService);
   });
 
-  it.each(['/meu-trabalho', '/trilhas', '/perfil', `/desafio/${rawContent.challenges[0].id}`, '/'])(
-    'sem entrada, %s leva a /entrar',
-    async (url) => {
-      await harness.navigateByUrl(url);
-      expect(router.url).toBe('/entrar');
-    },
-  );
+  it.each([
+    '/meu-trabalho',
+    '/trilhas',
+    '/perfil',
+    '/tema',
+    `/desafio/${rawContent.challenges[0].id}`,
+    '/',
+  ])('sem entrada, %s leva a /entrar', async (url) => {
+    await harness.navigateByUrl(url);
+    expect(router.url).toBe('/entrar');
+  });
+
+  it('a tela de entrada também usa o tema escolhido', async () => {
+    state.setTheme('night');
+    await harness.navigateByUrl('/entrar');
+    expect(router.url).toBe('/entrar');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('night');
+  });
 
   it('endereço desconhecido leva à entrada ou ao painel', async () => {
     await harness.navigateByUrl('/qualquer-coisa');
@@ -35,7 +46,7 @@ describe('Rotas da demonstração', () => {
 
   it('com entrada, abre as telas', async () => {
     state.signIn();
-    for (const url of ['/trilhas', '/perfil', '/meu-trabalho']) {
+    for (const url of ['/trilhas', '/perfil', '/tema', '/meu-trabalho']) {
       await harness.navigateByUrl(url);
       expect(router.url).toBe(url);
     }

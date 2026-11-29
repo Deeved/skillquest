@@ -20,6 +20,15 @@ Decisões do dono do produto de 29/11/2026, registradas na T-12. A demonstraçã
 - A tela se identifica como demonstração.
 - Continuam valendo: sem ranking, pontos ou sequências diárias; apenas dados fictícios.
 
+## Tema e avatar (Decidido)
+Decisões do dono do produto de 29/11/2026, registradas na T-17.
+- A demonstração ganha escolha de tema e editor de avatar.
+- Temas: Padrão, Noturno e Alto contraste.
+- Avatar: editor conforme o protótipo; cada item conquistado por aprovação pode ser usado no avatar. Substitui, só na demonstração, o que a exclui hoje (o editor de avatar fora da [primeira versão](first-version.md)).
+- Tema e avatar ficam só na memória. Nada é gravado no navegador.
+- "Reiniciar demonstração" volta ao tema Padrão e ao avatar inicial. "Sair" mantém os dois.
+- Nenhuma decisão do piloto muda, e a pendência sobre temas no piloto continua aberta (veja [open-items.md](open-items.md)).
+
 ## Exceção limitada (Decidido)
 - Podem ficar neste repositório público somente os cinco desafios fictícios da demonstração, com as respostas de exemplo e os retornos simulados, mesmo que revelem o que seria uma boa resposta.
 - Ficam numa única pasta, identificada como conteúdo de demonstração: `web/src/app/demo/content/`. Tudo que tiver texto de desafio da demonstração fica somente nela.
@@ -40,6 +49,8 @@ Decisões do dono do produto de 29/11/2026, registradas na T-12. A demonstraçã
 - T-14: cinco etapas, resultado e recompensa, primeiro no Back-end. Revisão normal.
 - T-16: fontes locais (Inter e Space Grotesk) e tela de trilhas conforme a referência, antes da T-15. Revisão normal.
 - T-15: outros quatro papéis, ilustrações dos desafios, mapa de habilidades e reiniciar. Revisão normal.
+- T-17: escolha de tema (Padrão, Noturno e Alto contraste) na tela Tema e grupo "Configurações" no menu. Revisão normal.
+- T-18: editor de avatar conforme o protótipo, com os itens conquistados, no grupo "Configurações". Revisão normal.
 
 ## Veja também
-A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md). A segurança do piloto está em [security.md](security.md).
+A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), e a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md). A segurança do piloto está em [security.md](security.md).

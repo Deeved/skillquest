@@ -1,0 +1,47 @@
+<header class="page-header">
+  <h2>Tema</h2>
+  <p class="muted">O tema vale para toda a plataforma. Dá para trocar quando quiser.</p>
+</header>
+<div class="page-body theme-page">
+  <ul class="theme-cards">
+    @for (t of themes; track t.id) {
+      <li class="theme-card" [class.in-use]="t.id === current()">
+        <!-- Prévia decorativa: cada uma usa as cores do próprio tema. -->
+        <div class="theme-preview" [attr.data-theme]="t.id" aria-hidden="true">
+          <div class="preview-nav">
+            <span class="preview-bar strong"></span>
+            <span class="preview-bar"></span>
+            <span class="preview-bar"></span>
+          </div>
+          <div class="preview-main">
+            <strong class="preview-title">Meu trabalho</strong>
+            <div class="preview-item">
+              <div class="preview-small muted">{{ sample.role }}</div>
+              <div class="preview-link">{{ sample.title }}</div>
+            </div>
+            <div class="preview-small preview-ok">Resultado: Aprovado</div>
+            <div class="preview-small preview-warn">Resultado: Ajustar</div>
+            <span class="preview-button">Abrir desafio</span>
+          </div>
+        </div>
+        <div class="theme-text">
+          <h3>{{ t.name }}</h3>
+          <p class="muted">{{ t.description }}</p>
+        </div>
+        <button
+          type="button"
+          class="theme-use"
+          [class.btn-primary]="t.id === current()"
+          [class.btn-secondary]="t.id !== current()"
+          (click)="use(t.id)"
+        >
+          {{ t.id === current() ? 'Em uso' : 'Usar o tema ' + t.name }}
+        </button>
+      </li>
+    }
+  </ul>
+  <p class="theme-status" role="status">Tema em uso: {{ currentName() }}.</p>
+  <p class="muted">
+    A marca e as ilustrações das trilhas mantêm as próprias cores em todos os temas.
+  </p>
+</div>

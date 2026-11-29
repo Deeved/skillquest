@@ -29,6 +29,39 @@
       </svg>
       <span>Perfil</span>
     </a>
+    <div class="nav-group">
+      <button
+        type="button"
+        class="nav-item nav-group-toggle"
+        [attr.aria-expanded]="settingsOpen()"
+        aria-controls="menu-configuracoes"
+        (click)="toggleSettings()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path>
+          <circle cx="16" cy="7" r="2"></circle>
+          <circle cx="10" cy="17" r="2"></circle>
+        </svg>
+        <span class="nav-label">Configurações</span>
+        <svg class="chevron" [class.open]="settingsOpen()" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+      <div id="menu-configuracoes" class="nav-sub" [hidden]="!settingsOpen()">
+        <a
+          class="nav-item"
+          routerLink="/tema"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path>
+          </svg>
+          <span>Tema</span>
+        </a>
+      </div>
+    </div>
     <button type="button" class="nav-item" (click)="signOut()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"></path>

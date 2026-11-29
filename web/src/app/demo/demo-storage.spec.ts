@@ -10,7 +10,7 @@ describe('Demonstração sem armazenamento nem rede', () => {
     vi.unstubAllGlobals();
   });
 
-  it('não grava no navegador nem faz pedido de rede nos cinco desafios, no perfil e ao reiniciar', async () => {
+  it('não grava no navegador nem faz pedido de rede nos cinco desafios, no perfil, no tema e ao reiniciar', async () => {
     const storage = (['setItem', 'getItem', 'removeItem', 'clear'] as const).map((m) =>
       vi.spyOn(Storage.prototype, m),
     );
@@ -53,12 +53,20 @@ describe('Demonstração sem armazenamento nem rede', () => {
       expect(page().textContent).toContain(c.reward.competency);
     }
     await harness.navigateByUrl('/meu-trabalho');
+    await click('Configurações');
+    await click('Configurações');
+    await harness.navigateByUrl('/tema');
+    await click('Usar o tema Noturno');
+    await click('Usar o tema Alto contraste');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('high-contrast');
     await harness.navigateByUrl('/perfil');
     await click('Reiniciar demonstração');
     await click('Cancelar');
     await click('Reiniciar demonstração');
     await click('Confirmar reinício');
+    expect(document.documentElement.getAttribute('data-theme')).toBe('default');
     await harness.navigateByUrl('/perfil');
+    await click('Sair');
 
     storage.forEach((spy) => expect(spy).not.toHaveBeenCalled());
     expect(fetchSpy).not.toHaveBeenCalled();
