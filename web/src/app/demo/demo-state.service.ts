@@ -27,12 +27,6 @@ export const DEMO_ACCOUNT = {
   email: 'alex@exemplo.com',
 } as const;
 
-/**
- * Desafios com as cinco etapas habilitadas. Os demais mostram a página provisória.
- * A T-15 só acrescenta os outros ids: a tela é montada a partir do conteúdo.
- */
-export const DEMO_READY_CHALLENGES: readonly string[] = ['back'];
-
 export type DemoMaterialTab = 'request' | 'solution' | 'evidence';
 /** answering: respondendo; choosing: escolhendo qual retorno de exemplo ver; result: vendo o retorno. */
 export type DemoPhase = 'answering' | 'choosing' | 'result';
@@ -58,6 +52,8 @@ export type DemoSubmitResult = 'result' | 'choose' | 'missing-reassessment' | 's
 const STEP_COUNT = 5;
 const STEP_FIELDS: Record<DemoTextField, number> = { invest: 1, just: 3, vnotes: 4, rejust: 5, ai: 5 };
 
+const FIRST_TRACK = demoContent.challenges[0].id;
+
 const initialProgress = (): DemoProgress => ({
   response: emptyResponse(),
   step: 1,
@@ -72,7 +68,7 @@ const initialProgress = (): DemoProgress => ({
 
 /**
  * Estado da demonstração, só em memória: recarregar a página reinicia.
- * A T-15 amplia este serviço (outros papéis, perfil e reinício).
+ * "Reiniciar demonstração" (reset) apaga tudo, menos a entrada.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoStateService {
@@ -80,15 +76,15 @@ export class DemoStateService {
   private readonly progressState = signal<Readonly<Record<string, DemoProgress>>>({});
   private readonly approvalsState = signal<Readonly<Record<string, DemoReward>>>({});
   /** Trilha mostrada em /trilhas: começa na primeira do conteúdo (Back-end). */
-  private readonly selectedTrackState = signal(demoContent.challenges[0].id);
+  private readonly selectedTrackState = signal(FIRST_TRACK);
   private readonly animationsPausedState = signal(false);
 
   readonly signedIn = this.signedInState.asReadonly();
   readonly accountName = computed(() => (this.signedIn() ? DEMO_ACCOUNT.name : ''));
   readonly challenges: readonly DemoChallenge[] = demoContent.challenges;
-  /** Recompensas registradas por desafio aprovado; o perfil (T-15) lê daqui. */
+  /** Recompensas registradas por desafio aprovado; o perfil lê daqui. */
   readonly approvals = this.approvalsState.asReadonly();
-  /** Seleção e pausa ficam em memória e se mantêm ao navegar e ao sair, até recarregar. */
+  /** Seleção e pausa ficam em memória e se mantêm ao navegar e ao sair, até recarregar ou reiniciar. */
   readonly selectedTrack = this.selectedTrackState.asReadonly();
   readonly animationsPaused = this.animationsPausedState.asReadonly();
 
@@ -99,6 +95,17 @@ export class DemoStateService {
 
   signOut(): void {
     this.signedInState.set(false);
+  }
+
+  /**
+   * Reiniciar demonstração: apaga respostas, dicas, resultados, aprovações, trilha selecionada
+   * e pausa. A entrada continua.
+   */
+  reset(): void {
+    this.progressState.set({});
+    this.approvalsState.set({});
+    this.selectedTrackState.set(FIRST_TRACK);
+    this.animationsPausedState.set(false);
   }
 
   /** Troca a trilha mostrada; id fora do conteúdo é ignorado. */
@@ -112,10 +119,6 @@ export class DemoStateService {
 
   challenge(id: string | null | undefined): DemoChallenge | undefined {
     return this.challenges.find((c) => c.id === id);
-  }
-
-  isReady(id: string): boolean {
-    return DEMO_READY_CHALLENGES.includes(id) && this.challenge(id) !== undefined;
   }
 
   progress(id: string): DemoProgress {
@@ -322,7 +325,7 @@ export class DemoStateService {
   }
 
   private update(id: string, fn: (p: DemoProgress) => DemoProgress): void {
-    if (!this.isReady(id)) return;
+    if (!this.challenge(id)) return;
     this.progressState.update((all) => ({ ...all, [id]: fn(all[id] ?? initialProgress()) }));
   }
 }

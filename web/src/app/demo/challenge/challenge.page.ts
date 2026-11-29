@@ -1,10 +1,12 @@
 import { Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { NgComponentOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 import { DEMO_APPROVED_EXAMPLE, DEMO_EXAMPLE_KEYS, DemoExampleKey, demoContent } from '../demo-content';
 import { CHANGE, DemoTextField, MAX_CONCERNS, TEXT_LIMIT, countChars } from '../demo-response';
 import { DemoMaterialTab, DemoProgress, DemoStateService } from '../demo-state.service';
+import { CHALLENGE_ILLUSTRATIONS } from './challenge-illustrations';
 
 type DemoError = 'save' | 'submit' | 'same-decision';
 
@@ -16,12 +18,12 @@ const ERRORS: Record<DemoError, string> = {
 
 /**
  * Desafio da demonstração: material, cinco etapas, dicas, exemplos e avaliação simulada.
- * Montado só a partir do conteúdo; os desafios fora de DEMO_READY_CHALLENGES mostram o aviso provisório.
+ * Montado só a partir do conteúdo, igual para os cinco papéis. As ilustrações são os SVGs de content/.
  * Todo texto digitado aparece por interpolação, nunca como HTML.
  */
 @Component({
   selector: 'app-challenge-page',
-  imports: [RouterLink],
+  imports: [NgComponentOutlet, RouterLink],
   templateUrl: './challenge.page.html',
 })
 export class ChallengePage {
@@ -47,7 +49,7 @@ export class ChallengePage {
   ];
 
   protected readonly challenge = computed(() => this.state.challenge(this.id()));
-  protected readonly ready = computed(() => this.state.isReady(this.id()));
+  protected readonly illustrations = computed(() => CHALLENGE_ILLUSTRATIONS[this.id()]);
   protected readonly progress = computed<DemoProgress>(() => this.state.progress(this.id()));
   protected readonly approval = computed(() => this.state.approvals()[this.id()]);
   protected readonly error = signal<DemoError | null>(null);

@@ -17,7 +17,7 @@ describe('Rotas da demonstração', () => {
     state = TestBed.inject(DemoStateService);
   });
 
-  it.each(['/meu-trabalho', '/trilhas', `/desafio/${rawContent.challenges[0].id}`, '/'])(
+  it.each(['/meu-trabalho', '/trilhas', '/perfil', `/desafio/${rawContent.challenges[0].id}`, '/'])(
     'sem entrada, %s leva a /entrar',
     async (url) => {
       await harness.navigateByUrl(url);
@@ -35,7 +35,18 @@ describe('Rotas da demonstração', () => {
 
   it('com entrada, abre as telas', async () => {
     state.signIn();
-    await harness.navigateByUrl('/trilhas');
-    expect(router.url).toBe('/trilhas');
+    for (const url of ['/trilhas', '/perfil', '/meu-trabalho']) {
+      await harness.navigateByUrl(url);
+      expect(router.url).toBe(url);
+    }
+  });
+
+  it('depois de sair (como faz "Sair"), o perfil volta a exigir entrada', async () => {
+    state.signIn();
+    await harness.navigateByUrl('/perfil');
+    state.signOut();
+    await harness.navigateByUrl('/entrar');
+    await harness.navigateByUrl('/perfil');
+    expect(router.url).toBe('/entrar');
   });
 });

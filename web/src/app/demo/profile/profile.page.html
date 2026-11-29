@@ -1,0 +1,65 @@
+<header class="page-header">
+  <p class="muted">{{ accountName }}</p>
+  <h2>Meu perfil</h2>
+  <p class="muted">Somente você vê seu perfil.</p>
+</header>
+<div class="page-body profile">
+  <section class="card" aria-labelledby="mapa-titulo">
+    <h3 id="mapa-titulo">Mapa de habilidades</h3>
+    <p class="muted">Cada competência entra aqui depois de uma entrega aprovada.</p>
+    <ul class="skill-map">
+      @for (track of skillMap(); track track.id) {
+        <li>
+          <h4>{{ track.role }}</h4>
+          @if (track.competencies.length) {
+            <ul class="competencies">
+              @for (competency of track.competencies; track $index) {
+                <li>{{ competency }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="muted">Nenhuma competência registrada ainda</p>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="itens-titulo">
+    <h3 id="itens-titulo">Itens de avatar liberados</h3>
+    @if (avatarItems().length) {
+      <ul class="avatar-items">
+        @for (item of avatarItems(); track $index) {
+          <li>{{ item }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="muted">Nenhum item de avatar liberado ainda.</p>
+    }
+  </section>
+
+  <section class="card demo-tools" aria-labelledby="controle-titulo">
+    <h3 id="controle-titulo">Controle da demonstração</h3>
+    @if (confirming()) {
+      <div class="reset-confirm" role="group" aria-labelledby="reiniciar-confirmacao">
+        <p id="reiniciar-confirmacao" tabindex="-1">
+          Reiniciar apaga respostas, dicas, resultados, aprovações, a trilha selecionada e a pausa
+          das animações. A entrada continua. Quer reiniciar?
+        </p>
+        <div class="actions">
+          <button type="button" class="btn-primary" (click)="confirmReset()">
+            Confirmar reinício
+          </button>
+          <button type="button" class="btn-secondary" (click)="cancelReset()">Cancelar</button>
+        </div>
+      </div>
+    } @else {
+      <p class="muted">Volta a demonstração ao começo, sem sair.</p>
+      <div class="actions">
+        <button id="reiniciar" type="button" class="btn-secondary" (click)="askReset()">
+          Reiniciar demonstração
+        </button>
+      </div>
+    }
+  </section>
+</div>

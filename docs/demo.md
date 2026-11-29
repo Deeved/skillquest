@@ -42,4 +42,4 @@ Decisões do dono do produto de 29/11/2026, registradas na T-12. A demonstraçã
 - T-15: outros quatro papéis, ilustrações dos desafios, mapa de habilidades e reiniciar. Revisão normal.
 
 ## Veja também
-A T-15 ainda não existe em `tasks/` (futura). A segurança do piloto está em [security.md](security.md).
+A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md). A segurança do piloto está em [security.md](security.md).
