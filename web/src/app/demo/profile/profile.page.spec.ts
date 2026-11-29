@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { INITIAL_AVATAR } from '../avatar/avatar-parts';
 import rawContent from '../content/demo-content.json';
 import { DEMO_ACCOUNT, DemoStateService } from '../demo-state.service';
 import { demoRoutes } from '../demo.routes';
@@ -98,12 +99,34 @@ describe('ProfilePage', () => {
     expect(items()).toEqual(ids.map((id) => content(id).reward.avatarItem));
   });
 
-  it('sem datas, ranking, pontos, desenho nem edição de avatar', async () => {
+  it('sem datas, ranking, pontos nem campos de edição', async () => {
     ids.forEach(approve);
     await open();
     expect(text()).not.toMatch(/\d{2}\/\d{2}\/\d{4}|ranking|pontos|posição/i);
-    expect(page().querySelector('.page-body svg, input, textarea, select')).toBeNull();
-    expect(text()).not.toMatch(/personalizar|editar/i);
+    expect(page().querySelector('input, textarea, select')).toBeNull();
+    expect(text()).not.toMatch(/personalizar/i);
+  });
+
+  it('mostra o avatar salvo na área de itens, com link para o editor', async () => {
+    const section = () => page().querySelector('section[aria-labelledby="itens-titulo"]')!;
+    const drawing = () => section().querySelector('svg[role="img"]');
+    expect(drawing()?.getAttribute('aria-label')).toBe('Avatar sem itens');
+    // O avatar é o único desenho da página.
+    expect(page().querySelectorAll('.page-body svg')).toHaveLength(1);
+    const link = section().querySelector('a');
+    expect(link?.textContent?.trim()).toBe('Editar avatar');
+    expect(link?.getAttribute('href')).toBe('/avatar');
+
+    approve(ids[0]);
+    approve(ids[3]);
+    expect(state.saveAvatar({ ...state.avatar(), items: [ids[3], ids[0]] })).toBe('saved');
+    await open();
+    const names = [ids[0], ids[3]].map((id) => content(id).reward.avatarItem);
+    expect(drawing()?.getAttribute('aria-label')).toBe(`Avatar com ${names[0]} e ${names[1]}`);
+
+    section().querySelector('a')!.click();
+    await stable();
+    expect(router.url).toBe('/avatar');
   });
 
   describe('reiniciar', () => {
@@ -121,6 +144,9 @@ describe('ProfilePage', () => {
       state.selectTrack(ids[3]);
       state.toggleAnimations();
       state.setTheme('night');
+      expect(
+        state.saveAvatar({ ...state.avatar(), kind: 'robot', outfit: 'wine', items: [ids[0]] }),
+      ).toBe('saved');
       await open();
     };
 
@@ -133,7 +159,9 @@ describe('ProfilePage', () => {
       expect(button('Confirmar reinício')).toBeDefined();
       expect(button('Cancelar')).toBeDefined();
       expect(document.activeElement?.id).toBe('reiniciar-confirmacao');
-      expect(document.activeElement?.textContent).toContain('volta ao tema Padrão');
+      expect(document.activeElement?.textContent).toContain(
+        'volta ao tema Padrão e ao avatar inicial e bloqueia de novo os itens de avatar',
+      );
       expect(confirmSpy).not.toHaveBeenCalled();
       confirmSpy.mockRestore();
     });
@@ -154,6 +182,13 @@ describe('ProfilePage', () => {
       expect(state.animationsPaused()).toBe(true);
       expect(state.theme()).toBe('night');
       expect(document.documentElement.getAttribute('data-theme')).toBe('night');
+      expect(state.avatar()).toEqual({
+        ...INITIAL_AVATAR,
+        kind: 'robot',
+        outfit: 'wine',
+        items: [ids[0]],
+      });
+      expect(state.unlockedItems()).toEqual([ids[0]]);
       expect(router.url).toBe('/perfil');
       expectTracks([ids[0]]);
     });
@@ -175,6 +210,11 @@ describe('ProfilePage', () => {
       expect(state.animationsPaused()).toBe(false);
       expect(state.theme()).toBe('default');
       expect(document.documentElement.getAttribute('data-theme')).toBe('default');
+      expect(state.avatar()).toEqual(INITIAL_AVATAR);
+      expect(state.unlockedItems()).toEqual([]);
+      expect(page().querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe(
+        'Avatar sem itens',
+      );
       ids.forEach((id) => {
         expect(state.status(id)).toBe('none');
         const p = state.progress(id);

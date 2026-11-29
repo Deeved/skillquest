@@ -6,6 +6,13 @@ import {
   DemoReward,
   demoContent,
 } from './demo-content';
+import {
+  AVATAR_FIELDS,
+  AvatarField,
+  DemoAvatar,
+  INITIAL_AVATAR,
+  drawingFor,
+} from './avatar/avatar-parts';
 import { matchExample } from './demo-example-match';
 import {
   CHANGE,
@@ -47,6 +54,8 @@ export interface DemoProgress {
 }
 
 export type DemoSaveResult = 'saved' | 'missing-decision';
+/** invalid: opção ou item fora da lista; locked-item: item ainda não liberado. */
+export type DemoAvatarSaveResult = 'saved' | 'invalid' | 'locked-item';
 export type DemoSubmitResult = 'result' | 'choose' | 'missing-reassessment' | 'same-decision';
 
 /** Temas da demonstração. O id vai para `data-theme` na raiz do documento. */
@@ -85,7 +94,8 @@ const initialProgress = (): DemoProgress => ({
 
 /**
  * Estado da demonstração, só em memória: recarregar a página reinicia.
- * "Reiniciar demonstração" (reset) apaga tudo, menos a entrada, e volta ao tema Padrão.
+ * "Reiniciar demonstração" (reset) apaga tudo, menos a entrada, e volta ao tema Padrão
+ * e ao avatar inicial.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoStateService {
@@ -96,6 +106,7 @@ export class DemoStateService {
   private readonly selectedTrackState = signal(FIRST_TRACK);
   private readonly animationsPausedState = signal(false);
   private readonly themeState = signal<DemoThemeId>(DEFAULT_THEME);
+  private readonly avatarState = signal<DemoAvatar>(INITIAL_AVATAR);
 
   readonly signedIn = this.signedInState.asReadonly();
   readonly accountName = computed(() => (this.signedIn() ? DEMO_ACCOUNT.name : ''));
@@ -107,6 +118,13 @@ export class DemoStateService {
   readonly animationsPaused = this.animationsPausedState.asReadonly();
   /** Tema em uso: fica em memória, vale para todas as telas e se mantém ao sair. */
   readonly theme = this.themeState.asReadonly();
+  /** Avatar salvo: fica em memória e se mantém ao sair. O editor trabalha num rascunho próprio. */
+  readonly avatar = this.avatarState.asReadonly();
+  /** Ids dos desafios aprovados que liberam item de avatar, na ordem do conteúdo. Liberar não veste. */
+  readonly unlockedItems = computed(() => {
+    const approvals = this.approvals();
+    return this.challenges.filter((c) => approvals[c.id] && drawingFor(c.id)).map((c) => c.id);
+  });
 
   constructor() {
     // Todas as rotas da demonstração, inclusive a entrada, injetam este serviço.
@@ -126,7 +144,7 @@ export class DemoStateService {
 
   /**
    * Reiniciar demonstração: apaga respostas, dicas, resultados, aprovações, trilha selecionada
-   * e pausa, e volta ao tema Padrão. A entrada continua.
+   * e pausa, e volta ao tema Padrão e ao avatar inicial, com os itens bloqueados. A entrada continua.
    */
   reset(): void {
     this.progressState.set({});
@@ -134,6 +152,40 @@ export class DemoStateService {
     this.selectedTrackState.set(FIRST_TRACK);
     this.animationsPausedState.set(false);
     this.themeState.set(DEFAULT_THEME);
+    this.avatarState.set(INITIAL_AVATAR);
+  }
+
+  isItemUnlocked(id: string): boolean {
+    return this.unlockedItems().includes(id);
+  }
+
+  /**
+   * Salva o avatar. Opção desconhecida, item repetido ou desconhecido, ou item bloqueado rejeitam
+   * o salvamento inteiro, e o avatar anterior continua. Nada é gravado no navegador.
+   */
+  saveAvatar(avatar: DemoAvatar): DemoAvatarSaveResult {
+    const fields = Object.keys(AVATAR_FIELDS) as AvatarField[];
+    const items: unknown = avatar?.items;
+    if (
+      !avatar ||
+      !fields.every((f) => AVATAR_FIELDS[f].some((o) => o.id === avatar[f])) ||
+      !Array.isArray(items) ||
+      new Set(items).size !== items.length ||
+      !items.every((i) => typeof i === 'string' && drawingFor(i) && this.challenge(i))
+    ) {
+      return 'invalid';
+    }
+    if (!items.every((i: string) => this.isItemUnlocked(i))) return 'locked-item';
+    const saved = Object.fromEntries(fields.map((f) => [f, avatar[f]])) as Omit<
+      DemoAvatar,
+      'items'
+    >;
+    // Cópia própria, com os itens na ordem do conteúdo.
+    this.avatarState.set({
+      ...saved,
+      items: this.unlockedItems().filter((i) => items.includes(i)),
+    });
+    return 'saved';
   }
 
   /** Troca o tema; id fora da lista é ignorado. Nada é gravado no navegador. */

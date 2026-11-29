@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import rawContent from './content/demo-content.json';
+import { DemoStateService } from './demo-state.service';
 import { demoRoutes } from './demo.routes';
 
 describe('Demonstração sem armazenamento nem rede', () => {
@@ -10,7 +11,7 @@ describe('Demonstração sem armazenamento nem rede', () => {
     vi.unstubAllGlobals();
   });
 
-  it('não grava no navegador nem faz pedido de rede nos cinco desafios, no perfil, no tema e ao reiniciar', async () => {
+  it('não grava no navegador nem faz pedido de rede nos cinco desafios, no perfil, no tema, no avatar e ao reiniciar', async () => {
     const storage = (['setItem', 'getItem', 'removeItem', 'clear'] as const).map((m) =>
       vi.spyOn(Storage.prototype, m),
     );
@@ -59,6 +60,19 @@ describe('Demonstração sem armazenamento nem rede', () => {
     await click('Usar o tema Noturno');
     await click('Usar o tema Alto contraste');
     expect(document.documentElement.getAttribute('data-theme')).toBe('high-contrast');
+    await harness.navigateByUrl('/avatar');
+    await click('Robô');
+    await click('Black power');
+    await click('Sortear');
+    await click('Usar modelo pronto');
+    for (const c of rawContent.challenges) await click(`Vestir: ${c.reward.avatarItem}`);
+    await click(`Tirar: ${rawContent.challenges[0].reward.avatarItem}`);
+    (page().querySelector('button[aria-label="Tom 5"]') as HTMLElement).click();
+    await click('Salvar avatar');
+    await harness.navigateByUrl('/meu-trabalho');
+    await harness.navigateByUrl('/perfil');
+    await click('Sair');
+    TestBed.inject(DemoStateService).signIn();
     await harness.navigateByUrl('/perfil');
     await click('Reiniciar demonstração');
     await click('Cancelar');

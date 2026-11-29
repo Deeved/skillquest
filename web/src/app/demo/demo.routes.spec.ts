@@ -22,6 +22,7 @@ describe('Rotas da demonstração', () => {
     '/trilhas',
     '/perfil',
     '/tema',
+    '/avatar',
     `/desafio/${rawContent.challenges[0].id}`,
     '/',
   ])('sem entrada, %s leva a /entrar', async (url) => {
@@ -46,10 +47,25 @@ describe('Rotas da demonstração', () => {
 
   it('com entrada, abre as telas', async () => {
     state.signIn();
-    for (const url of ['/trilhas', '/perfil', '/tema', '/meu-trabalho']) {
+    for (const url of ['/trilhas', '/perfil', '/tema', '/avatar', '/meu-trabalho']) {
       await harness.navigateByUrl(url);
       expect(router.url).toBe(url);
     }
+  });
+
+  it('a tela do avatar tem título próprio', async () => {
+    state.signIn();
+    await harness.navigateByUrl('/avatar');
+    expect(document.title).toBe('Avatar · SkillQuest (demonstração)');
+  });
+
+  it('depois de sair, o avatar volta a exigir entrada', async () => {
+    state.signIn();
+    await harness.navigateByUrl('/avatar');
+    state.signOut();
+    await harness.navigateByUrl('/entrar');
+    await harness.navigateByUrl('/avatar');
+    expect(router.url).toBe('/entrar');
   });
 
   it('depois de sair (como faz "Sair"), o perfil volta a exigir entrada', async () => {

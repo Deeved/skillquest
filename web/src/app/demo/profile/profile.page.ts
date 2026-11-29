@@ -9,15 +9,17 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { DemoAvatarDrawing } from '../avatar/demo-avatar';
 import { DEMO_ACCOUNT, DemoStateService } from '../demo-state.service';
 
 /**
- * Perfil da demonstração: mapa de habilidades e itens de avatar liberados, lidos das aprovações
- * e do conteúdo. Sem datas, ranking, pontos nem desenho do avatar. Traz o controle de reinício.
+ * Perfil da demonstração: mapa de habilidades, avatar salvo e itens de avatar liberados, lidos
+ * das aprovações e do conteúdo. Sem datas, ranking nem pontos. Traz o controle de reinício.
  */
 @Component({
   selector: 'app-profile-page',
+  imports: [DemoAvatarDrawing, RouterLink],
   templateUrl: './profile.page.html',
 })
 export class ProfilePage {
@@ -30,6 +32,7 @@ export class ProfilePage {
   private readonly document = inject(DOCUMENT);
 
   protected readonly accountName = DEMO_ACCOUNT.name;
+  protected readonly avatar = this.state.avatar;
   /** As cinco trilhas, na ordem do conteúdo, com a competência registrada, se houver. */
   protected readonly skillMap = computed(() => {
     const approvals = this.state.approvals();

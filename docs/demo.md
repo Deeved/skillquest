@@ -53,4 +53,4 @@ Decisões do dono do produto de 29/11/2026, registradas na T-17.
 - T-18: editor de avatar conforme o protótipo, com os itens conquistados, no grupo "Configurações". Revisão normal.
 
 ## Veja também
-A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), e a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md). A segurança do piloto está em [security.md](security.md).
+A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md) e a T-18 em [tasks/T-18-demo-avatar.md](../tasks/T-18-demo-avatar.md). A segurança do piloto está em [security.md](security.md).

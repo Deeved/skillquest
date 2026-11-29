@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Avatar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>[data-theme]{--bg:#FFFFFF;--surface:#F3F4F9;--tint:#EEF0FD;--chip:#E5E7FA;--text:#1A1D2E;--muted:#4B5069;--line:#D9DBEA;--field-line:#6B7090;--primary:#3438A8;--on-primary:#FFFFFF;--accent:#3438A8;--accent-hover:#23267A;--nav:#171A3A;--nav-text:#D5D8F5;--nav-strong:#FFFFFF;--ok:#1E6B45;--ok-solid:#1E6B45;--on-ok:#FFFFFF;--ok-bg:#E6F5EC;--warn:#7A4B00;--warn-bg:#FFF3D1;--warn-fg:#4A3200;--danger:#8A1C1C;--danger-bg:#FDE8E8;--amber:#FFE29A;--on-amber:#33250A;--focus:#D18B00;--hero:#3438A8;--on-hero:#FFFFFF;color-scheme:light}[data-theme=noturno]{--bg:#151829;--surface:#1D2136;--tint:#242946;--chip:#2C3152;--text:#E9EBF8;--muted:#B0B5D4;--line:#353B5F;--field-line:#8C93BD;--primary:#5459D6;--on-primary:#FFFFFF;--accent:#B3B8FF;--accent-hover:#D5D8FF;--nav:#0D0F1D;--nav-text:#C9CCEF;--nav-strong:#FFFFFF;--ok:#7FDBA5;--ok-solid:#1E6B45;--on-ok:#FFFFFF;--ok-bg:#12301F;--warn:#F4C36A;--warn-bg:#3A2D0C;--warn-fg:#FFE3A3;--danger:#FFA8A8;--danger-bg:#40181F;--amber:#FFE29A;--on-amber:#33250A;--focus:#FFC247;--hero:#2A2E73;--on-hero:#FFFFFF;color-scheme:dark}[data-theme=contraste]{--bg:#000000;--surface:#121212;--tint:#1C1C1C;--chip:#262626;--text:#FFFFFF;--muted:#EBEBEB;--line:#BDBDBD;--field-line:#FFFFFF;--primary:#FFE45C;--on-primary:#000000;--accent:#FFE45C;--accent-hover:#FFF3B0;--nav:#000000;--nav-text:#FFFFFF;--nav-strong:#FFFFFF;--ok:#7CFF9B;--ok-solid:#7CFF9B;--on-ok:#000000;--ok-bg:#00230E;--warn:#FFC266;--warn-bg:#2B1C00;--warn-fg:#FFE3B3;--danger:#FFAAAA;--danger-bg:#2E0000;--amber:#FFE45C;--on-amber:#000000;--focus:#00E5FF;--hero:#000000;--on-hero:#FFFFFF;color-scheme:dark}input:not([type=radio]),textarea{background:var(--bg);color:var(--text)}input[type=radio]{accent-color:var(--primary)}mark{color:var(--on-amber)}[data-theme=contraste] a:not([style*=background]){text-decoration:underline!important}[data-theme=contraste] nav[aria-label=Principal]{border-right:2px solid #FFFFFF}[data-theme=contraste] .hero{border-bottom:2px solid #FFFFFF}body{margin:0}a{color:var(--accent)}a:hover{color:var(--accent-hover)}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}@media (max-width:700px){nav[aria-label=Principal]{flex-direction:row!important;flex-wrap:wrap}nav[aria-label=Principal]>div{flex:1 0 100%;padding-bottom:6px!important}.degrau{margin-top:0!important}nav[aria-label=Principal] .sub{flex-direction:row!important;flex-wrap:wrap;margin-left:0!important}}@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.entra{animation:entra .35s ease-out both}@keyframes pulo{0%{opacity:0;transform:translateY(-12px)}60%{opacity:1;transform:translateY(3px)}100%{opacity:1;transform:none}}.pulo{animation:pulo .5s ease-out both}@keyframes brilho{0%,100%{box-shadow:0 0 0 0 rgba(255,194,71,0)}50%{box-shadow:0 0 0 9px rgba(255,194,71,.5)}}.brilho{animation:brilho .9s ease-in-out 3}@keyframes marca{0%{transform:scale(.3)}70%{transform:scale(1.25)}100%{transform:scale(1)}}.marca{animation:marca .3s ease-out both}@keyframes toque{0%{opacity:0;transform:scale(.3)}30%{opacity:.9}100%{opacity:0;transform:scale(1.6)}}.toque{animation:toque .7s ease-out 2 both;transform-box:fill-box;transform-origin:center}@keyframes chega{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}.chega1{animation:chega .5s ease-out 1.1s both}.chega2{animation:chega .5s ease-out 2.2s both}.chega3{animation:chega .5s ease-out 3.1s both}@media (prefers-reduced-motion:reduce){.entra,.pulo,.brilho,.marca,.chega1,.chega2,.chega3{animation:none}.toque{animation:none;opacity:0}}</style>
+</helmet>
+<div data-theme="{{ theme }}" style="min-height: 100vh; background: var(--bg); color: var(--text); font-family: Inter, sans-serif; font-size: 15px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: stretch">
+<nav aria-label="Principal" style="flex: 1 1 200px; box-sizing: border-box; background: var(--nav); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; color: var(--nav-strong); font-family: 'Space Grotesk', sans-serif; font-weight: 700; padding: 0 4px 16px"><svg viewBox="0 0 64 64" aria-hidden="true" style="width: 32px; height: 32px; flex: none"><rect width="64" height="64" rx="16" fill="#3438A8"></rect><path d="M14 50H30V35H46V27" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="14" cy="50" r="6" fill="#FFFFFF"></circle><circle cx="30" cy="35" r="6" fill="#FFFFFF"></circle><path d="M46 6l12 12-12 12-12-12z" fill="#FFE29A"></path></svg><span>SkillQuest</span></div>
+<a href="B-Painel.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="trabalho" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><rect x="3" y="4" width="5" height="16" rx="1.5"></rect><rect x="9.5" y="4" width="5" height="11" rx="1.5"></rect><rect x="16" y="4" width="5" height="7" rx="1.5"></rect></svg><span>Meu trabalho</span></a>
+<a href="B-Trilhas.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="trilhas" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><circle cx="6" cy="18" r="2.5"></circle><circle cx="18" cy="6" r="2.5"></circle><path d="M8.5 18H12V6h3.5"></path></svg><span>Trilhas</span></a>
+<a href="B-Desafio.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="tarefa" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14"></path></svg><span>Tarefa atual</span></a>
+<a href="B-Resultado.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="revisoes" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><path d="M4 4h16v12H11l-5 4v-4H4z"></path><path d="M8.5 10l2.5 2.5L15.500 8"></path></svg><span>Revisões</span></a>
+<div class="grupo" style="display: flex; flex-direction: column; gap: 4px"><button type="button" aria-expanded="{{ configExpanded }}" onClick="{{ toggleConfig }}" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; width: 100%; border: 0; background: transparent; color: var(--nav-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer"><svg data-icone="config" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg><span style="flex: 1">Configurações</span><sc-if value="{{ configClosed }}" hint-placeholder-val="{{ true }}"><svg data-icone="seta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><path d="M6 9l6 6 6-6"></path></svg></sc-if><sc-if value="{{ configOpen }}" hint-placeholder-val="{{ false }}"><svg data-icone="seta" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none; transform: rotate(180deg)"><path d="M6 9l6 6 6-6"></path></svg></sc-if></button>
+<sc-if value="{{ configOpen }}" hint-placeholder-val="{{ false }}"><div class="sub" style="display: flex; flex-direction: column; gap: 4px; margin-left: 21px; padding-left: 8px; border-left: 2px solid var(--nav-text)"><a href="B-Perfil.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="perfil" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500"></path></svg><span>Perfil</span></a>
+<a href="B-Avatar.dc.html" aria-current="page" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--on-primary); background: var(--primary); font-weight: 600"><svg data-icone="avatar" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 14.500c2 2.500 5 2.500 7 0M9 9.500v.5M15 9.500v.5"></path></svg><span>Avatar</span></a>
+<a href="B-Aparencia.dc.html" style="display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 44px; padding: 0 12px; border-radius: 6px; text-decoration: none; color: var(--nav-text); background: transparent; font-weight: 400"><svg data-icone="tema" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"></path></svg><span>Tema</span></a></div></sc-if></div>
+</nav>
+<main style="flex: 999 1 640px; min-width: 0">
+<header class="hero" style="margin: 14px 24px 0; background: var(--hero); color: var(--on-hero); border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center"><span style="width: 52px; height: 52px; flex: none; border-radius: 12px; background: var(--amber); color: var(--on-amber); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 27px; height: 27px; flex: none; "><path d="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8M4 21c1-4.500 4-6.500 8-6.500s7 2 8 6.500"></path></svg></span><div style="flex: 1 1 260px; min-width: 0"><h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; line-height: 1.25">Seu avatar</h1><div style="font-size: 14px">Os itens são apenas visuais.</div></div></header><p style="margin: 12px 24px 0; display: flex; gap: 10px; align-items: center; background: var(--warn-bg); color: var(--warn-fg); border-radius: 10px; padding: 10px 14px"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; flex: none; "><path d="M15 4a5 5 0 0 0-5 7L3 18l3 3 7-7a5 5 0 0 0 7-5l-3 3-4-1-1-4z"></path></svg><span>Este editor completo está previsto para depois da primeira versão.</span></p><div style="padding: 24px 28px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 1 1 300px; background: var(--surface); border-radius: 8px; padding: 24px; display: flex; flex-direction: column; align-items: center; gap: 16px">
+<svg viewBox="0 0 240 240" role="img" aria-label="Prévia do avatar" style="width: 300px; max-width: 100%; aspect-ratio: 1; background: #E5E7FA; border-radius: 50%">
+<path d="{{ hair.back }}" fill="{{ hairColor }}"></path>
+<path d="M40 240c3-40 34-60 80-60s77 20 80 60z" fill="{{ outfit }}"></path>
+<path d="M104 140h32v42c-8 12-24 12-32 0z" fill="{{ skin }}"></path>
+<path d="M104 150c9 12 23 12 32 0v9c-8 12-24 12-32 0z" fill="#000000" opacity="0.14"></path>
+<path d="M101 183c8 17 30 17 38 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.35"></path>
+<g opacity="{{ earOp }}"><circle cx="74" cy="112" r="10" fill="{{ skin }}"></circle><circle cx="166" cy="112" r="10" fill="{{ skin }}"></circle></g>
+<path d="{{ headD }}" fill="{{ skin }}"></path>
+<path d="{{ hair.front }}" fill="{{ hairColor }}"></path>
+<path d="{{ hair.shine }}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.28"></path>
+<path d="M120 50V30M120 30a4 4 0 1 0 .1 0" fill="none" stroke="#4B5069" stroke-width="5" stroke-linecap="round" opacity="{{ antennaOp }}"></path>
+<path d="M92 95q10-6 20-1M128 94q10-5 20 1" fill="none" stroke="#241713" stroke-width="3.5" stroke-linecap="round"></path>
+<ellipse cx="102" cy="108" rx="7.5" ry="6.5" fill="#FFFFFF"></ellipse><ellipse cx="138" cy="108" rx="7.5" ry="6.5" fill="#FFFFFF"></ellipse>
+<circle cx="103" cy="108.4" r="5.2" fill="{{ eyeColor }}"></circle><circle cx="139" cy="108.4" r="5.2" fill="{{ eyeColor }}"></circle>
+<circle cx="103" cy="108.4" r="2.4" fill="#10121C"></circle><circle cx="139" cy="108.4" r="2.4" fill="#10121C"></circle>
+<circle cx="104.8" cy="106.6" r="1.4" fill="#FFFFFF"></circle><circle cx="140.8" cy="106.6" r="1.4" fill="#FFFFFF"></circle>
+<path d="M121 112q-2 10-5 13 3 3 8 1" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.25"></path>
+<circle cx="90" cy="127" r="8" fill="#D9536A" opacity="0.14"></circle><circle cx="150" cy="127" r="8" fill="#D9536A" opacity="0.14"></circle>
+<path d="{{ mouth.d }}" fill="{{ mouth.fill }}" stroke="#5A1F22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+<g fill="none" stroke="#1A1D2E" stroke-width="3" opacity="{{ glassesOp }}"><rect x="87" y="96" width="30" height="24" rx="10"></rect><rect x="123" y="96" width="30" height="24" rx="10"></rect><path d="M117 106q3-3 6 0M87 104l-12 3M153 104l12 3"></path></g>
+<g opacity="{{ aidOp }}"><path d="M168 99c13 2 13 22 2 27" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path><path d="M168 99c13 2 13 22 2 27" fill="none" stroke="#3438A8" stroke-width="5" stroke-linecap="round"></path><circle cx="167" cy="115" r="4" fill="#3438A8"></circle></g>
+</svg>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center">
+<button type="button" onClick="{{ randomize }}" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Sortear</button>
+<button type="button" onClick="{{ preset }}" style="min-height: 44px; padding: 0 18px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Usar modelo pronto</button>
+</div>
+</section>
+<div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<section style="border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px">
+<h2 style="margin: 0 0 10px; font-size: 16px">Cabelo: {{ hairName }}</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px">
+<sc-for list="{{ hairOptions }}" as="h" hint-placeholder-count="14">
+<button type="button" aria-pressed="{{ h.pressed }}" onClick="{{ h.pick }}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 2px solid {{ h.border }}; background: {{ h.bg }}; color: var(--text); border-radius: 6px; font: inherit; font-size: 13px; line-height: 1.25; cursor: pointer">
+<svg viewBox="40 6 160 186" aria-hidden="true" style="width: 64px; height: 68px">
+<path d="{{ h.back }}" fill="{{ hairColor }}"></path>
+<path d="M104 140h32v42c-8 12-24 12-32 0z" fill="{{ thumbSkin }}"></path>
+<path d="M74 100c0-32 18-50 46-50s46 18 46 50v12c0 28-22 50-46 50s-46-22-46-50z" fill="{{ thumbSkin }}"></path>
+<path d="{{ h.front }}" fill="{{ hairColor }}"></path>
+<path d="{{ h.shine }}" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.28"></path>
+<circle cx="102" cy="108" r="5" fill="#1A1D2E"></circle><circle cx="138" cy="108" r="5" fill="#1A1D2E"></circle>
+</svg>
+<span>{{ h.label }}</span>
+</button>
+</sc-for>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<sc-for list="{{ swatchGroups }}" as="g" hint-placeholder-count="4">
+<section style="border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px">
+<h2 style="margin: 0 0 10px; font-size: 16px">{{ g.name }}: {{ g.selected }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ g.options }}" as="o" hint-placeholder-count="6">
+<button type="button" aria-label="{{ o.label }}" title="{{ o.label }}" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="width: 44px; height: 44px; padding: 3px; border: 3px solid {{ o.border }}; background: var(--bg); border-radius: 50%; cursor: pointer"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: {{ o.color }}"></span></button>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+<section style="border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px">
+<h2 style="margin: 0 0 10px; font-size: 16px">{{ g.name }}</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ g.options }}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{ o.pressed }}" onClick="{{ o.pick }}" style="min-height: 44px; padding: 0 14px; border: 2px solid {{ o.border }}; background: {{ o.bg }}; color: var(--text); border-radius: 6px; font: inherit; cursor: pointer">{{ o.label }}</button>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+<section style="box-sizing: border-box; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 19px"><span style="width: 36px; height: 36px; flex: none; border-radius: 12px; background: var(--chip); color: var(--accent); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px; flex: none; "><path d="M8 3L3 7l3 4 2-1v11h8V10l2 1 3-4-5-4a4 4 0 0 1-8 0z"></path></svg></span><span>Itens a desbloquear (exemplos)</span></h2><ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px"><li style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border: 2px solid var(--amber); border-radius: 12px; padding: 12px"><span style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--chip); color: var(--accent); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px; flex: none; "><path d="M8 3L3 7l3 4 2-1v11h8V10l2 1 3-4-5-4a4 4 0 0 1-8 0z"></path></svg></span><div style="flex: 1 1 200px"><strong style="display: block">Jaqueta de lançamento</strong><span style="color: var(--muted)">Aprovação no desafio “Pedidos duplicados”, em exemplo.</span></div><span style="display: inline-flex; gap: 6px; align-items: center; background: var(--chip); border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 14px"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex: none; "><path d="M4 12l5 5L20 6"></path></svg>Liberada neste exemplo</span></li><li style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; border: 2px solid var(--line); border-radius: 12px; padding: 12px"><span style="width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--chip); color: var(--accent); display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px; flex: none; "><path d="M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zM17 13h3v6h-3zM20 19c0 2-3 2-6 2"></path></svg></span><div style="flex: 1 1 200px"><strong style="display: block">Fone de ouvido</strong><span style="color: var(--muted)">Condição em definição.</span></div><span style="display: inline-flex; gap: 6px; align-items: center; background: var(--chip); border-radius: 999px; padding: 4px 12px; font-weight: 600; font-size: 14px"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px; flex: none; "><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"></path></svg>Bloqueado</span></li></ul><p style="margin: 0; color: var(--muted)">Itens são apenas visuais e, depois de liberados, continuam com você.</p></section>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button type="button" onClick="{{ save }}" style="min-height: 48px; padding: 0 24px; border: 0; background: var(--primary); color: var(--on-primary); border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer">Salvar avatar</button>
+<a href="B-Painel.dc.html" style="padding: 11px 8px">Pular por enquanto</a>
+<span role="status">{{ savedText }}</span>
+</div>
+</div>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1540}}'>
+const SKINS = [['Tom 1', '#F6D3B8'], ['Tom 2', '#E8B58F'], ['Tom 3', '#CF9468'], ['Tom 4', '#AD7450'], ['Tom 5', '#8A5738'], ['Tom 6', '#5E3A28']];
+const HAIR_COLORS = [['Preto', '#1F1714'], ['Castanho escuro', '#3F2619'], ['Castanho', '#6E4326'], ['Loiro', '#D7A545'], ['Ruivo', '#A8441F'], ['Grisalho', '#9A9CA6'], ['Azul', '#2F55B8'], ['Roxo', '#6B3FA0']];
+const EYES = [['Castanho escuro', '#4A2A17'], ['Castanho', '#8A5226'], ['Mel', '#B9821F'], ['Verde', '#3E8E4F'], ['Azul', '#3B7DD8'], ['Cinza', '#7E8A99']];
+const dot = (x, y, r) => 'M' + (x - r) + ' ' + y + 'a' + r + ' ' + r + ' 0 1 1 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 1 ' + (-2 * r) + ' 0z';
+const dots = (list) => list.map((p) => dot(p[0], p[1], p[2])).join('');
+const CAP = 'M72 108C64 66 88 42 120 42s56 24 48 66c-3-8-5-16-8-26-24 2-56-2-74-14-5 12-11 20-14 40z';
+const PULLED = 'M72 108C66 64 90 44 120 44s54 20 48 64c-6-24-20-44-48-44s-42 20-48 44z';
+const PARTED = 'M72 112C62 64 90 42 120 42s58 22 48 70c-8-26-24-44-50-54-8 22-24 36-46 54z';
+const HAIRS = [
+  { label: 'Sem cabelo', back: '', front: '', shine: '' },
+  { label: 'Raspado', back: '', front: 'M74 100C74 66 94 49 120 49s46 17 46 51c-8-20-22-32-46-32s-38 12-46 32z', shine: '' },
+  { label: 'Curto', back: '', front: CAP, shine: 'M96 54q14-8 32-6' },
+  { label: 'Risco lateral', back: '', front: 'M72 110C62 62 90 40 124 42c32 2 52 26 44 68-3-12-6-22-12-30-22 2-48-6-58-20-2 14-12 24-20 28-3 7-5 14-6 22z', shine: 'M112 54q22 12 42 14' },
+  { label: 'Topete', back: '', front: 'M72 108C68 76 78 58 94 52c0-22 30-34 52-24 12 5 14 16 6 22 16 10 22 30 16 58-4-10-5-20-9-28-24 4-54 0-70-12-8 10-13 22-17 40z', shine: 'M104 46q14-16 36-12' },
+  { label: 'Cacheado', back: '', front: CAP + dots([[78, 90, 13], [82, 70, 15], [97, 56, 16], [119, 50, 17], [142, 56, 16], [157, 70, 15], [162, 90, 13]]), shine: 'M92 52q6-6 12-3M130 46q8-2 12 4' },
+  { label: 'Black power', back: dots([[120, 80, 56], [76, 74, 25], [164, 74, 25], [74, 108, 22], [166, 108, 22], [94, 40, 24], [146, 40, 24], [120, 32, 24]]), front: 'M74 100C74 66 92 48 120 48s46 18 46 52c-10-18-24-28-46-28s-36 10-46 28z', shine: 'M84 38q12-12 28-14' },
+  { label: 'Chanel', back: 'M66 100C62 58 88 40 120 40s58 18 54 60l4 56c-12 8-26 8-34 2H96c-8 6-22 6-34-2z', front: 'M72 110C66 62 92 44 120 44s54 18 48 66c-4-14-6-24-10-30H82c-5 8-7 18-10 30z', shine: 'M94 56q16-9 38-6' },
+  { label: 'Longo liso', back: 'M66 104C60 58 88 40 120 40s60 18 54 64l8 96c-14 8-30 8-42 0h-40c-12 8-28 8-42 0z', front: PARTED, shine: 'M130 50q20 8 28 26' },
+  { label: 'Ondulado', back: 'M66 100C60 56 88 40 120 40s60 16 54 60c14 18-6 30 6 48s-4 28 4 46c-16 14-34 8-42-2h-44c-8 10-26 16-42 2 8-18-8-28 4-46s-8-30 6-48z', front: PARTED, shine: 'M130 50q20 8 28 26' },
+  { label: 'Rabo de cavalo', back: 'M146 56c34-6 52 22 42 52-6 20 2 34 10 44-24 6-46-14-40-40 6-24 0-36-18-42z', front: PULLED, shine: 'M96 56q14-8 30-7' },
+  { label: 'Coque', back: dot(120, 38, 22), front: PULLED, shine: 'M108 26q10-6 20 0' },
+  { label: 'Tranças', back: dots([[72, 122, 12], [69, 140, 11], [67, 157, 10], [66, 173, 9], [66, 187, 7], [168, 122, 12], [171, 140, 11], [173, 157, 10], [174, 173, 9], [174, 187, 7]]), front: PARTED, shine: 'M130 50q20 8 28 26' },
+  { label: 'Dreads', back: 'M68 96C64 58 90 40 120 40s56 18 52 56v70a7 7 0 0 1-14 0v8a7 7 0 0 1-14 0v-14H96v14a7 7 0 0 1-14 0v-8a7 7 0 0 1-14 0z' + dots([[70, 100, 8], [170, 100, 8]]), front: CAP + dots([[88, 62, 10], [104, 50, 10], [122, 46, 10], [140, 52, 10], [155, 66, 10]]), shine: 'M100 48q6-5 12-3' }
+];
+const MOUTHS = [
+  { label: 'Sorriso', d: 'M106 137q14 12 28 0', fill: 'none' },
+  { label: 'Sorriso aberto', d: 'M105 135h30q-3 17-15 17t-15-17z', fill: '#FFFFFF' },
+  { label: 'Neutro', d: 'M109 141h22', fill: 'none' }
+];
+const HEAD = 'M74 100c0-32 18-50 46-50s46 18 46 50v12c0 28-22 50-46 50s-46-22-46-50z';
+const ROBOT_HEAD = 'M92 50h56a18 18 0 0 1 18 18v76a18 18 0 0 1-18 18H92a18 18 0 0 1-18-18V68a18 18 0 0 1 18-18z';
+const OUTFITS = [['Índigo', '#3B3FB5'], ['Verde', '#1E6B45'], ['Grafite', '#3A3F55'], ['Vinho', '#7C2D48'], ['Petróleo', '#12606B']];
+const EXTRAS = [{ label: 'Nenhum' }, { label: 'Óculos' }, { label: 'Aparelho auditivo' }];
+const KINDS = [{ label: 'Pessoa' }, { label: 'Robô' }];
+const START = { kind: 0, skin: 2, hair: 2, color: 1, eyes: 0, mouth: 0, outfit: 0, extra: 0, saved: false };
+class Screen extends DCLogic {
+  constructor(props) { super(props); this.state = Object.assign({}, START); }
+  renderVals() {
+    const s = this.state;
+    const choose = (key, i) => () => this.setState({ [key]: i, saved: false });
+    const mark = (on) => ({ pressed: on ? 'true' : 'false', border: on ? 'var(--accent)' : 'var(--line)', bg: on ? 'var(--chip)' : 'var(--bg)' });
+    const group = (name, key, items) => ({
+      name: name,
+      options: items.map((item, i) => Object.assign({ label: item.label, pick: choose(key, i) }, mark(s[key] === i)))
+    });
+    const swatches = (name, key, items) => ({
+      name: name,
+      selected: items[s[key]][0],
+      options: items.map((item, i) => Object.assign({ label: item[0], color: item[1], pick: choose(key, i) }, mark(s[key] === i)))
+    });
+    const robot = s.kind === 1;
+    const rand = (a) => Math.floor(Math.random() * a.length);
+    return {
+      hairName: HAIRS[s.hair].label,
+      hairOptions: HAIRS.map((h, i) => Object.assign({}, h, { pick: () => this.setState({ hair: i, kind: 0, saved: false }) }, mark(!robot && s.hair === i))),
+      swatchGroups: [swatches('Cor do cabelo', 'color', HAIR_COLORS), swatches('Tom de pele', 'skin', SKINS), swatches('Cor dos olhos', 'eyes', EYES), swatches('Cor da roupa', 'outfit', OUTFITS)],
+      groups: [group('Tipo', 'kind', KINDS), group('Expressão', 'mouth', MOUTHS), group('Acessório', 'extra', EXTRAS)],
+      skin: robot ? '#B8C0D0' : SKINS[s.skin][1],
+      thumbSkin: SKINS[s.skin][1],
+      headD: robot ? ROBOT_HEAD : HEAD,
+      earOp: robot ? 0 : 1,
+      hair: robot ? { back: '', front: '', shine: '' } : HAIRS[s.hair],
+      hairColor: HAIR_COLORS[s.color][1],
+      eyeColor: EYES[s.eyes][1],
+      mouth: MOUTHS[s.mouth],
+      antennaOp: robot ? 1 : 0,
+      outfit: OUTFITS[s.outfit][1],
+      glassesOp: s.extra === 1 ? 1 : 0,
+      aidOp: s.extra === 2 ? 1 : 0,
+      savedText: s.saved ? 'Avatar salvo neste exemplo.' : '',
+      randomize: () => this.setState({ kind: 0, skin: rand(SKINS), hair: rand(HAIRS), color: rand(HAIR_COLORS), eyes: rand(EYES), mouth: rand(MOUTHS), outfit: rand(OUTFITS), saved: false }),
+      preset: () => this.setState(Object.assign({}, START)),
+      save: () => this.setState({ saved: true })
+    };
+  }
+}
+const CONFIG_OPEN = true;
+const THEMES = [['padrao', 'Padrão'], ['noturno', 'Noturno'], ['contraste', 'Alto contraste']];
+const THEME_KEY = 'skillquest-tema';
+function readTheme() {
+  try { const v = window.localStorage.getItem(THEME_KEY); return THEMES.some((t) => t[0] === v) ? v : 'padrao'; } catch (e) { return 'padrao'; }
+}
+class Component extends Screen {
+  constructor(props) {
+    super(props);
+    this.state = Object.assign({}, this.state, { theme: readTheme(), configOpen: CONFIG_OPEN });
+    this.syncTheme = () => this.setState({ theme: readTheme() });
+  }
+  componentDidMount() { window.addEventListener('storage', this.syncTheme); }
+  componentWillUnmount() { window.removeEventListener('storage', this.syncTheme); }
+  renderVals() {
+    const current = this.state.theme;
+    return Object.assign({}, super.renderVals(), {
+      theme: current,
+      configOpen: this.state.configOpen, configClosed: !this.state.configOpen,
+      configExpanded: this.state.configOpen ? 'true' : 'false',
+      toggleConfig: () => this.setState({ configOpen: !this.state.configOpen }),
+      themes: THEMES.map(([id, label]) => ({
+        id, label, pressed: current === id ? 'true' : 'false',
+        bg: current === id ? 'var(--amber)' : 'transparent', fg: current === id ? 'var(--on-amber)' : 'var(--nav-text)',
+        pick: () => { try { window.localStorage.setItem(THEME_KEY, id); } catch (e) {} this.setState({ theme: id }); }
+      }))
+    });
+  }
+}
+</script>
+</body>
+</html>

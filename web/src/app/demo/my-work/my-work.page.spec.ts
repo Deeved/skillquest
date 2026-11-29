@@ -64,6 +64,23 @@ describe('MyWorkPage', () => {
     });
   });
 
+  it('mostra o avatar salvo no cabeçalho, com nome que cita os itens vestidos', async () => {
+    const drawing = () => page.querySelector('.page-header svg[role="img"]');
+    expect(drawing()?.getAttribute('aria-label')).toBe('Avatar sem itens');
+    const id = rawContent.challenges[1].id;
+    state.fillExample(id, 'complete');
+    state.saveDecision(id);
+    state.submit(id);
+    await reload();
+    // Liberar não veste.
+    expect(drawing()?.getAttribute('aria-label')).toBe('Avatar sem itens');
+    state.saveAvatar({ ...state.avatar(), items: [id] });
+    await reload();
+    expect(drawing()?.getAttribute('aria-label')).toBe(
+      `Avatar com ${rawContent.challenges[1].reward.avatarItem}`,
+    );
+  });
+
   it('"Abrir desafio" leva à página do desafio', () => {
     const links = Array.from(page.querySelectorAll('.challenge-card a'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(
