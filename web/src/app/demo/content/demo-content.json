@@ -1,0 +1,551 @@
+{
+  "notice": "Conteúdo fictício, só para a demonstração. Nunca usar no piloto.",
+  "steps": [
+    {
+      "name": "Investigar",
+      "guide": "separar o que as evidências mostram do que não mostram."
+    },
+    {
+      "name": "Apontar riscos",
+      "guide": "ligar cada risco ao material e explicar a consequência."
+    },
+    {
+      "name": "Decidir",
+      "guide": "uma decisão coerente com os riscos apontados."
+    },
+    {
+      "name": "Verificar",
+      "guide": "uma verificação capaz de revelar o problema apontado."
+    },
+    {
+      "name": "Reavaliar",
+      "guide": "considerar a informação nova e explicar por que mantém ou muda a decisão."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "adopt",
+      "label": "Adotar"
+    },
+    {
+      "id": "adopt_with_changes",
+      "label": "Adotar com mudanças"
+    },
+    {
+      "id": "reject",
+      "label": "Rejeitar"
+    }
+  ],
+  "reassessments": [
+    {
+      "id": "keep",
+      "label": "Manter a decisão"
+    },
+    {
+      "id": "change",
+      "label": "Mudar a decisão"
+    }
+  ],
+  "challenges": [
+    {
+      "id": "back",
+      "role": "Back-end",
+      "title": "Pedidos duplicados",
+      "request": "a API de pedidos não pode criar dois pedidos para a mesma compra.",
+      "scenario": "uma loja fictícia encontrou compras registradas duas vezes no banco. O time pediu uma sugestão a uma IA.",
+      "aiSolution": "antes de gravar, a API procura um pedido do mesmo cliente, com os mesmos itens e valor, criado nos últimos 60 segundos. Se encontrar, devolve esse pedido. Se não, grava um novo.",
+      "evidence": [
+        "Um teste automatizado enviou a mesma requisição duas vezes, uma depois da outra, e só um pedido foi criado.",
+        "Num caso duplicado, os registros mostram duas requisições iguais, com poucos milissegundos de diferença, em instâncias diferentes da API."
+      ],
+      "items": [
+        "A API consulta o banco antes de gravar",
+        "A repetição é reconhecida por cliente, itens, valor e prazo de 60 segundos",
+        "O teste enviou uma requisição depois da outra",
+        "No caso registrado, as requisições chegaram quase juntas"
+      ],
+      "checks": [
+        "Duas requisições iguais, uma depois da outra",
+        "Duas requisições iguais ao mesmo tempo, em instâncias diferentes",
+        "Duas compras iguais feitas de propósito em menos de 60 segundos",
+        "O tempo de resposta da consulta"
+      ],
+      "hints": [
+        "Releia o pedido: o que faz duas requisições serem a mesma compra?",
+        "Compare as condições do teste com as do caso registrado.",
+        "Pense no que pode acontecer entre consultar o banco e gravar."
+      ],
+      "newInformation": "um parceiro integrado à API reenvia o pedido quando não recebe confirmação, às vezes horas depois.",
+      "track": {
+        "technology": "Go",
+        "whatItDoes": "Cuida do que acontece por trás da tela: recebe pedidos, aplica regras, guarda dados e responde a outros sistemas.",
+        "howYouTakePart": "Seu julgamento sobre soluções feitas com IA: o que investigar, quais riscos existem, o que decidir e como verificar. Você responde na tela, sem escrever nem executar código.",
+        "topicsNote": "Temas propostos, ainda em validação.",
+        "topics": [
+          "Validação de dados no servidor",
+          "Respostas com status e mensagem adequados",
+          "Tratamento de erros sem expor detalhes internos",
+          "Se a verificação proposta cobre o que mudou"
+        ]
+      },
+      "reward": {
+        "competency": "Avaliação de soluções",
+        "avatarItem": "Jaqueta de lançamento"
+      },
+      "examples": {
+        "incomplete": {
+          "label": "Resposta convincente, mas incompleta",
+          "response": {
+            "invest": "O teste enviou uma requisição depois da outra e passou. No caso registrado, duas requisições chegaram quase juntas, em instâncias diferentes.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "Duas instâncias podem consultar o banco ao mesmo tempo, não encontrar o pedido e gravar dois.",
+              "cons": "A compra fica registrada em dobro."
+            },
+            "choice": "adopt_with_changes",
+            "just": "A ideia de devolver o pedido existente é boa, mas o banco precisa impedir dois pedidos com o mesmo cliente, itens e valor dentro do mesmo minuto.",
+            "vids": [
+              1
+            ],
+            "vnotes": "Enviar duas requisições iguais ao mesmo tempo, a instâncias diferentes, e conferir se só um pedido é criado.",
+            "outcome": "keep",
+            "rejust": "Como o parceiro pode reenviar horas depois, basta aumentar o prazo da regra para 24 horas.",
+            "ai": ""
+          },
+          "result": "Ajustar",
+          "feedback": "Você apontou o risco de requisições simultâneas. Aprofunde como a sua verificação mostraria que a proteção não barra uma segunda compra feita de propósito."
+        },
+        "complete": {
+          "label": "Resposta completa",
+          "response": {
+            "invest": "O teste enviou uma requisição de cada vez. No caso registrado, as duas chegaram quase juntas.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "As duas instâncias podem consultar antes de qualquer gravação, não achar nada e gravar dois pedidos.",
+              "cons": "A pessoa pode ser cobrada em dobro."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Vale devolver o pedido existente, mas a compra precisa de um identificador próprio, com unicidade garantida no banco.",
+            "vids": [
+              1,
+              2
+            ],
+            "vnotes": "Enviar ao mesmo tempo, a instâncias diferentes, duas requisições da mesma compra e conferir se só um pedido é criado. Depois, conferir se uma segunda compra igual feita de propósito é aceita.",
+            "rejust": "O reenvio do parceiro pode chegar depois de uma janela curta. A API precisa reconhecer a repetição pelo identificador, que o parceiro deve repetir no reenvio.",
+            "ai": "Usei IA para revisar conceitos sobre repetição de requisições.",
+            "outcome": "keep"
+          },
+          "result": "Aprovado",
+          "feedback": "Sua decisão ficou justificada, e a verificação proposta permite conferir o risco que você apontou. Ao reavaliar, você explicou por que a informação nova reforça a mudança pedida."
+        }
+      }
+    },
+    {
+      "id": "front",
+      "role": "Front-end",
+      "title": "Busca com resultado antigo",
+      "request": "a busca de produtos deve mostrar resultados do termo que está no campo.",
+      "scenario": "em uma loja fictícia, às vezes a lista mostra produtos de um termo digitado antes. O time pediu uma sugestão a uma IA.",
+      "aiSolution": "esperar 500 ms sem digitação antes de enviar a busca. O restante da busca não muda.",
+      "evidence": [
+        "Um teste na rede do escritório passou: uma palavra digitada de uma vez mostrou a lista certa.",
+        "Relato do atendimento: com conexão lenta, uma pessoa trocou o termo e viu produtos do termo anterior."
+      ],
+      "items": [
+        "A busca espera 500 ms sem digitação",
+        "O restante da busca não muda",
+        "O teste foi feito na rede do escritório",
+        "No relato, a conexão estava lenta"
+      ],
+      "checks": [
+        "Uma palavra digitada de uma vez",
+        "A troca do termo com a busca anterior ainda carregando",
+        "A mesma busca em uma rede lenta",
+        "A quantidade de buscas enviadas"
+      ],
+      "hints": [
+        "Releia o pedido: o que a lista precisa respeitar?",
+        "Compare as condições do teste com as do relato.",
+        "Pense no caminho de uma busca entre o envio e a lista na tela."
+      ],
+      "newInformation": "os filtros laterais também disparam buscas, sem passar pelo campo de texto.",
+      "track": {
+        "technology": "Angular",
+        "whatItDoes": "Constrói o que as pessoas veem e usam no navegador, para que a tela seja clara, acessível e responda bem.",
+        "howYouTakePart": "Seu julgamento sobre soluções feitas com IA: o que investigar, quais riscos existem, o que decidir e como verificar. Você responde na tela, sem escrever nem executar código.",
+        "topicsNote": "Temas propostos, ainda em validação.",
+        "topics": [
+          "Formulários com rótulos e erros claros",
+          "Estados de carregamento, lista vazia, erro e sucesso",
+          "Uso pelo teclado",
+          "Se a verificação cobre o comportamento da tela"
+        ]
+      },
+      "reward": {
+        "competency": "Comportamento da tela",
+        "avatarItem": "Fone de ouvido"
+      },
+      "examples": {
+        "incomplete": {
+          "label": "Resposta convincente, mas incompleta",
+          "response": {
+            "invest": "O teste foi feito na rede do escritório. O relato é de uma conexão lenta.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "Em uma rede lenta, 500 ms podem ser pouco e a pessoa ainda ver produtos do termo anterior.",
+              "cons": "A pessoa vê produtos que não pediu."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Esperar é um bom caminho, mas o prazo deve subir para 1 segundo, para dar mais folga à conexão lenta.",
+            "vids": [
+              2,
+              3
+            ],
+            "vnotes": "Digitar em uma rede lenta e conferir se só uma busca é enviada e se a lista aparece certa.",
+            "outcome": "keep",
+            "rejust": "Basta aplicar a mesma espera de 1 segundo aos filtros laterais.",
+            "ai": ""
+          },
+          "result": "Ajustar",
+          "feedback": "Você ligou o problema à conexão lenta. Aprofunde o que acontece com as buscas que já foram enviadas e como a sua verificação mostraria isso."
+        },
+        "complete": {
+          "label": "Resposta completa",
+          "response": {
+            "invest": "A proposta muda quando a busca sai, mas não o que a tela faz com as respostas.",
+            "concern": {
+              "ids": [
+                1,
+                3
+              ],
+              "risk": "Uma resposta antiga pode chegar depois da nova e substituir a lista.",
+              "cons": "A pessoa vê produtos que não pediu."
+            },
+            "choice": "adopt_with_changes",
+            "just": "A espera reduz buscas, mas a tela também precisa ignorar respostas antigas.",
+            "vids": [
+              1,
+              2
+            ],
+            "vnotes": "Atrasar a primeira resposta e conferir se a lista continua com o termo atual.",
+            "rejust": "Os filtros não passam pela espera, então tratar respostas antigas é ainda mais necessário.",
+            "ai": "Usei IA para revisar conceitos sobre respostas fora de ordem.",
+            "outcome": "keep"
+          },
+          "result": "Aprovado",
+          "feedback": "Sua decisão considera o caminho completo da busca, e a verificação proposta permite conferir o risco que você apontou. Ao reavaliar, você ligou a informação nova à sua decisão."
+        }
+      }
+    },
+    {
+      "id": "mobile",
+      "role": "Mobile",
+      "title": "Formulário de visita",
+      "request": "o preenchimento de uma visita não pode se perder quando a conexão falhar.",
+      "scenario": "uma equipe fictícia de campo reclama que precisa digitar visitas de novo. O time pediu uma sugestão a uma IA.",
+      "aiSolution": "manter os dados na memória da tela e mostrar o botão “Tentar de novo” quando o envio falhar.",
+      "evidence": [
+        "Um teste no emulador passou: sem conexão, o envio falhou, e “Tentar de novo” enviou os mesmos dados.",
+        "Relato da equipe: uma pessoa abriu a câmera no meio do preenchimento e, ao voltar, o formulário estava vazio."
+      ],
+      "items": [
+        "Os dados ficam na memória da tela",
+        "Há um botão para tentar de novo quando o envio falha",
+        "O teste foi feito no emulador",
+        "A pessoa sai do app durante o preenchimento"
+      ],
+      "checks": [
+        "O envio sem conexão e a nova tentativa",
+        "A volta ao app depois de usar a câmera",
+        "A reabertura do app depois de fechado",
+        "A mensagem de erro exibida"
+      ],
+      "hints": [
+        "Releia o pedido: em que momentos os dados precisam continuar existindo?",
+        "Compare o caminho do teste com o caminho do relato.",
+        "Pense no que pode acontecer com um app que não está em primeiro plano."
+      ],
+      "newInformation": "em algumas áreas, a equipe passa o dia inteiro sem conexão.",
+      "track": {
+        "technology": "Flutter",
+        "whatItDoes": "Constrói aplicativos para celular, cuidando da navegação, do estado das telas e das situações próprias do aparelho.",
+        "howYouTakePart": "Seu julgamento sobre soluções feitas com IA: o que investigar, quais riscos existem, o que decidir e como verificar. Você responde na tela, sem escrever nem executar código.",
+        "topicsNote": "Temas propostos, ainda em validação.",
+        "topics": [
+          "Dados mantidos ao navegar ou girar o aparelho",
+          "Clareza do que acontece em cada tela",
+          "Ações repetidas por toques seguidos",
+          "Se a verificação cobre o comportamento dos componentes"
+        ]
+      },
+      "reward": {
+        "competency": "Preservação dos dados no aparelho",
+        "avatarItem": "Mochila de campo"
+      },
+      "examples": {
+        "incomplete": {
+          "label": "Resposta convincente, mas incompleta",
+          "response": {
+            "invest": "O teste mostrou que, sem conexão, os dados continuam na tela e podem ser enviados de novo.",
+            "concern": {
+              "ids": [
+                0,
+                1
+              ],
+              "risk": "A pessoa pode não perceber o botão e achar que a visita foi enviada.",
+              "cons": "A visita não chega à equipe."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Guardar na tela resolve a falha de envio, mas o app deve tentar enviar de novo automaticamente.",
+            "vids": [
+              0,
+              3
+            ],
+            "vnotes": "Desligar a conexão, enviar, conferir a mensagem, religar e conferir se o envio acontece.",
+            "outcome": "keep",
+            "rejust": "Com o dia inteiro sem conexão, a tentativa automática deve continuar até a rede voltar.",
+            "ai": ""
+          },
+          "result": "Ajustar",
+          "feedback": "Você tratou a falha no envio. Aprofunde em que outros momentos o que foi preenchido precisa continuar existindo e como a sua verificação passaria por eles."
+        },
+        "complete": {
+          "label": "Resposta completa",
+          "response": {
+            "invest": "O teste ficou com o app aberto o tempo todo. O relato envolve sair do app.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "Se o sistema encerrar o app, o que está só na memória se perde.",
+              "cons": "A equipe digita a visita de novo ou deixa de registrá-la."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Tentar de novo ajuda, mas o preenchimento precisa ser guardado no aparelho.",
+            "vids": [
+              1,
+              2
+            ],
+            "vnotes": "Preencher, fechar o app, abrir de novo e conferir os campos.",
+            "rejust": "Sem conexão o dia todo, as visitas precisam ficar guardadas e ser enviadas depois.",
+            "ai": "Usei IA para revisar conceitos sobre o ciclo de vida de um app.",
+            "outcome": "keep"
+          },
+          "result": "Aprovado",
+          "feedback": "Sua decisão trata os momentos em que o preenchimento pode se perder, e a verificação proposta permite conferir o risco. Ao reavaliar, você ligou a informação nova ao envio das visitas."
+        }
+      }
+    },
+    {
+      "id": "qa",
+      "role": "QA",
+      "title": "Testes do cupom",
+      "request": "definir o que conferir antes de liberar um cupom de desconto.",
+      "scenario": "uma loja fictícia vai lançar um cupom. A regra diz: um uso por cliente e somente acima de um valor mínimo. O time pediu um plano de testes a uma IA.",
+      "aiSolution": "três testes: aplicar um cupom válido, um vencido e um código que não existe.",
+      "evidence": [
+        "Os três testes passaram no ambiente de teste, cada um com uma compra.",
+        "Relato do atendimento sobre uma campanha anterior: uma pessoa retirou itens depois de aplicar o desconto."
+      ],
+      "items": [
+        "Os testes cobrem cupom válido, vencido e inexistente",
+        "Cada teste faz uma única compra",
+        "A regra limita um uso por cliente",
+        "A regra exige um valor mínimo"
+      ],
+      "checks": [
+        "O mesmo cupom em duas compras",
+        "A retirada de itens depois de aplicar o cupom",
+        "Uma compra abaixo do valor mínimo",
+        "A mensagem exibida na recusa"
+      ],
+      "hints": [
+        "Releia a regra: o que ela promete?",
+        "Ligue cada teste a uma parte da regra e veja o que fica sem ligação.",
+        "Pense no que pode mudar entre aplicar o cupom e concluir a compra."
+      ],
+      "newInformation": "o aplicativo da loja também aplica cupons.",
+      "track": {
+        "technology": "Sem tecnologia obrigatória",
+        "whatItDoes": "Ajuda o time a entender os riscos do produto: planeja testes, investiga falhas e relata o que encontrou.",
+        "howYouTakePart": "Você avalia uma solução feita por IA para um problema ligado ao seu papel e responde na tela, em cinco etapas.",
+        "topicsNote": "Temas propostos, ainda em validação.",
+        "topics": [
+          "Se os testes cobrem as regras do pedido, inclusive os limites",
+          "O que um teste aprovado mostra e o que não mostra",
+          "Se o relato de uma falha permite reproduzi-la",
+          "Se a verificação proposta revelaria o problema apontado"
+        ]
+      },
+      "reward": {
+        "competency": "Cobertura das regras",
+        "avatarItem": "Boné de lançamento"
+      },
+      "examples": {
+        "incomplete": {
+          "label": "Resposta convincente, mas incompleta",
+          "response": {
+            "invest": "Os três testes passaram, mas verificam poucos casos de recusa e cada um faz uma única compra.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "Um carrinho abaixo do valor mínimo pode receber o desconto.",
+              "cons": "A loja concede desconto fora da regra."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Os três testes servem de base, mas é preciso incluir o caso do valor mínimo e conferir a mensagem de recusa.",
+            "vids": [
+              2,
+              3
+            ],
+            "vnotes": "Aplicar o cupom em um carrinho abaixo do mínimo e conferir a recusa e a mensagem exibida.",
+            "outcome": "keep",
+            "rejust": "Basta repetir os mesmos testes no aplicativo da loja.",
+            "ai": ""
+          },
+          "result": "Ajustar",
+          "feedback": "Você ampliou os casos de recusa. Aprofunde se cada parte da regra tem um caso que a coloque à prova, inclusive depois de o cupom já ter sido aplicado."
+        },
+        "complete": {
+          "label": "Resposta completa",
+          "response": {
+            "invest": "Os testes olham o código do cupom, não as duas condições da regra.",
+            "concern": {
+              "ids": [
+                2,
+                3
+              ],
+              "risk": "O limite de uso e o valor mínimo podem não ser aplicados.",
+              "cons": "A loja concede descontos fora da regra."
+            },
+            "choice": "adopt_with_changes",
+            "just": "Os três testes servem de base, mas faltam os casos da regra.",
+            "vids": [
+              0,
+              1,
+              2
+            ],
+            "vnotes": "Usar o cupom duas vezes e retirar itens até ficar abaixo do mínimo.",
+            "rejust": "Com dois canais, os mesmos casos precisam ser conferidos também no aplicativo.",
+            "ai": "Usei IA para revisar técnicas de teste de limites.",
+            "outcome": "keep"
+          },
+          "result": "Aprovado",
+          "feedback": "Os casos propostos se ligam às partes da regra e permitem conferir os riscos que você apontou. Ao reavaliar, você levou a verificação ao canal novo."
+        }
+      }
+    },
+    {
+      "id": "po",
+      "role": "PO",
+      "title": "Cadastro mais curto",
+      "request": "reduzir o abandono no cadastro de um serviço.",
+      "scenario": "um serviço fictício perde pessoas antes de a conta ser criada. O time pediu uma sugestão a uma IA.",
+      "aiSolution": "uma história: “Como visitante, quero me cadastrar só com e-mail e senha”. Critério de aceite: criar a conta em uma única tela.",
+      "evidence": [
+        "Análise do funil: a maior parte do abandono acontece na etapa de endereço.",
+        "Relato da operação: o endereço é usado para saber se a região da pessoa é atendida."
+      ],
+      "items": [
+        "A história pede só e-mail e senha",
+        "O critério de aceite é criar a conta em uma tela",
+        "O abandono se concentra no endereço",
+        "O endereço mostra se a região é atendida"
+      ],
+      "checks": [
+        "O momento em que o endereço será pedido",
+        "O caminho de quem está fora da área atendida",
+        "A medida do abandono antes e depois",
+        "O texto da tela de cadastro"
+      ],
+      "hints": [
+        "Releia o pedido: como saber se ele foi atendido?",
+        "Veja para que servia o que a proposta retira.",
+        "Pense no que acontece com a pessoa depois de criar a conta."
+      ],
+      "newInformation": "a cobrança precisa de um dado de identificação antes da primeira fatura.",
+      "track": {
+        "technology": "Sem tecnologia obrigatória",
+        "whatItDoes": "Conecta o que as pessoas precisam ao que o time constrói: esclarece problemas, define prioridades e explica escolhas.",
+        "howYouTakePart": "Você avalia uma solução feita por IA para um problema ligado ao seu papel e responde na tela, em cinco etapas.",
+        "topicsNote": "Temas propostos, ainda em validação.",
+        "topics": [
+          "Se a solução responde ao problema descrito no pedido",
+          "O que os dados e os relatos mostram e o que não mostram",
+          "O que se ganha e o que se perde com cada prioridade",
+          "Se a verificação proposta mostra se o problema foi resolvido"
+        ]
+      },
+      "reward": {
+        "competency": "Critérios ligados ao problema",
+        "avatarItem": "Crachá de lançamento"
+      },
+      "examples": {
+        "incomplete": {
+          "label": "Resposta convincente, mas incompleta",
+          "response": {
+            "invest": "A análise do funil mostra que a maior parte do abandono acontece na etapa de endereço.",
+            "concern": {
+              "ids": [
+                1,
+                2
+              ],
+              "risk": "Criar a conta em uma tela pode não bastar se a tela continuar confusa.",
+              "cons": "O abandono continua alto."
+            },
+            "choice": "adopt",
+            "just": "Os dados mostram que o endereço é o maior ponto de abandono. Retirá-lo ataca direto o problema.",
+            "vids": [
+              2,
+              3
+            ],
+            "vnotes": "Comparar o abandono antes e depois e revisar o texto da tela.",
+            "outcome": "keep",
+            "rejust": "A identificação é da cobrança e não muda o cadastro, que continua só com e-mail e senha.",
+            "ai": ""
+          },
+          "result": "Ajustar",
+          "feedback": "Você ligou a proposta aos dados de abandono. Aprofunde para que servia o que a proposta retira, quem pode ser afetado e como a verificação mostraria isso."
+        },
+        "complete": {
+          "label": "Resposta completa",
+          "response": {
+            "invest": "A proposta ataca a etapa com mais abandono, mas retira um dado que a operação usa.",
+            "concern": {
+              "ids": [
+                0,
+                3
+              ],
+              "risk": "Pessoas de regiões não atendidas criam conta.",
+              "cons": "Elas descobrem tarde que não podem usar o serviço."
+            },
+            "choice": "adopt_with_changes",
+            "just": "O cadastro curto faz sentido se a região for conferida antes do uso, com critério para isso.",
+            "vids": [
+              1,
+              2
+            ],
+            "vnotes": "Comparar o abandono e contar quantas contas ficam fora da área.",
+            "rejust": "A identificação pode ser pedida antes da fatura, em um critério próprio, sem voltar ao cadastro.",
+            "ai": "Usei IA para revisar formatos de critério de aceite.",
+            "outcome": "keep"
+          },
+          "result": "Aprovado",
+          "feedback": "Sua decisão considera o que se ganha e o que se perde, e a verificação proposta mostra se o problema foi resolvido. Ao reavaliar, você explicou como atender à necessidade nova."
+        }
+      }
+    }
+  ]
+}

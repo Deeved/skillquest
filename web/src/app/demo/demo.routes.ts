@@ -1,0 +1,35 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router, Routes } from '@angular/router';
+import { ChallengePlaceholderPage } from './challenge/challenge-placeholder.page';
+import { DemoStateService } from './demo-state.service';
+import { DemoLayout } from './layout/demo-layout';
+import { LoginPage } from './login/login.page';
+import { MyWorkPage } from './my-work/my-work.page';
+import { TracksPage } from './tracks/tracks.page';
+
+export const demoAuthGuard: CanActivateFn = () =>
+  inject(DemoStateService).signedIn() || inject(Router).createUrlTree(['/entrar']);
+
+export const demoRoutes: Routes = [
+  { path: 'entrar', component: LoginPage, title: 'Entrar · SkillQuest (demonstração)' },
+  {
+    path: '',
+    component: DemoLayout,
+    canActivate: [demoAuthGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'meu-trabalho' },
+      {
+        path: 'meu-trabalho',
+        component: MyWorkPage,
+        title: 'Meu trabalho · SkillQuest (demonstração)',
+      },
+      { path: 'trilhas', component: TracksPage, title: 'Trilhas · SkillQuest (demonstração)' },
+      {
+        path: 'desafio/:id',
+        component: ChallengePlaceholderPage,
+        title: 'Desafio · SkillQuest (demonstração)',
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

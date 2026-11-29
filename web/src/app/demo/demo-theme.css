@@ -1,0 +1,397 @@
+/* Tema padrão da demonstração, a partir da referência visual. Só fontes do sistema. */
+:root {
+  --bg: #ffffff;
+  --surface: #f3f4f9;
+  --chip: #e5e7fa;
+  --text: #1a1d2e;
+  --muted: #4b5069;
+  --line: #d9dbea;
+  --field-line: #6b7090;
+  --primary: #3438a8;
+  --on-primary: #ffffff;
+  --accent: #3438a8;
+  --accent-hover: #23267a;
+  --nav: #171a3a;
+  --nav-text: #d5d8f5;
+  --nav-strong: #ffffff;
+  --warn-bg: #fff3d1;
+  --warn-fg: #4a3200;
+  --amber: #ffe29a;
+  --on-amber: #33250a;
+  --focus: #a86f00; /* referência: #d18b00, escurecido para contraste 3:1 */
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.25;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+main:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Barra superior: única marca SkillQuest na tela. */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--nav);
+  color: var(--nav-strong);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.logo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.demo-badge {
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 600;
+}
+
+/* Layout com menu lateral; no celular o menu fica no alto. */
+.shell {
+  display: flex;
+  min-height: calc(100vh - 44px);
+}
+
+.side-nav {
+  flex: 0 0 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 12px;
+  background: var(--nav);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--nav-text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  color: var(--nav-strong);
+}
+
+.nav-item.active {
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.nav-item svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.side-nav .nav-item:focus-visible {
+  outline-color: var(--amber);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+
+.skip-link:focus {
+  left: 16px;
+  top: 52px;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--bg);
+}
+
+.content {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.account {
+  margin: 0;
+  padding: 8px 28px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.page-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.page-header p {
+  margin: 4px 0 0;
+}
+
+.page-body {
+  max-width: 900px;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-body h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+@media (max-width: 700px) {
+  .shell {
+    flex-direction: column;
+  }
+
+  .side-nav {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 8px;
+  }
+
+  .page-header,
+  .page-body,
+  .account {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+/* Componentes comuns. */
+.card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px 20px;
+}
+
+.card-list,
+.chip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chip-list {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--text);
+  font-weight: 600;
+}
+
+a.chip {
+  text-decoration: none;
+}
+
+.btn-primary {
+  display: inline-block;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  color: var(--on-primary);
+}
+
+.challenge-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.challenge-card h4 {
+  margin: 2px 0 4px;
+  font-size: 18px;
+}
+
+.challenge-card p {
+  margin: 0 0 8px;
+}
+
+.grow {
+  flex: 1 1 320px;
+}
+
+.track h3 {
+  font-size: 22px;
+}
+
+.track h4 {
+  margin: 16px 0 4px;
+  font-size: 16px;
+}
+
+.track p {
+  margin: 0;
+}
+
+.path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.step {
+  flex: 1 1 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-top: 4px solid var(--line);
+  background: var(--surface);
+  border-radius: 0 0 6px 6px;
+}
+
+.step.current {
+  border-top-color: var(--primary);
+}
+
+.step .chip {
+  align-self: flex-start;
+}
+
+/* Entrada. */
+.login {
+  display: flex;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+}
+
+.login-card h2 {
+  margin: 0 0 12px;
+}
+
+.warn {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login-card label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.login-card input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.login-card .btn-primary {
+  margin-top: 16px;
+}

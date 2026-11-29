@@ -1,0 +1,22 @@
+<header class="page-header">
+  <h2>Meu trabalho</h2>
+  <p class="muted">Dados fictícios de demonstração.</p>
+</header>
+<section class="page-body" aria-labelledby="current-title">
+  <h3 id="current-title">Desafio atual de cada trilha</h3>
+  <ul class="card-list">
+    @for (challenge of challenges; track challenge.id) {
+      <li class="card challenge-card">
+        <div class="grow">
+          <div class="muted">{{ challenge.role }}</div>
+          <h4>{{ challenge.title }}</h4>
+          <p>{{ challenge.request }}</p>
+          <span class="chip">Nenhuma entrega ainda</span>
+        </div>
+        <a class="btn-primary" [routerLink]="['/desafio', challenge.id]">
+          Abrir desafio<span class="visually-hidden">: {{ challenge.title }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

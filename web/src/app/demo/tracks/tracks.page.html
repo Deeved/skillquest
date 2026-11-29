@@ -1,0 +1,54 @@
+<header class="page-header">
+  <h2>Trilhas</h2>
+  <p class="muted">Conheça cada papel. Na demonstração, todas as trilhas estão abertas.</p>
+  <nav aria-label="Trilhas">
+    <ul class="chip-list">
+      @for (challenge of challenges; track challenge.id) {
+        <li>
+          <a class="chip" routerLink="/trilhas" [fragment]="'trilha-' + challenge.id">{{
+            challenge.role
+          }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+</header>
+<div class="page-body">
+  @for (challenge of challenges; track challenge.id) {
+    <section
+      class="card track"
+      [id]="'trilha-' + challenge.id"
+      [attr.aria-labelledby]="'trilha-titulo-' + challenge.id"
+    >
+      <h3 [id]="'trilha-titulo-' + challenge.id">{{ challenge.role }}</h3>
+      <p class="muted">Tecnologia: {{ challenge.track.technology }}</p>
+      <h4>O que faz</h4>
+      <p>{{ challenge.track.whatItDoes }}</p>
+      <h4>Como você participa</h4>
+      <p>{{ challenge.track.howYouTakePart }}</p>
+      <h4>O que é avaliado</h4>
+      <ul>
+        @for (topic of challenge.track.topics; track topic) {
+          <li>{{ topic }}</li>
+        }
+      </ul>
+      <p class="muted">{{ challenge.track.topicsNote }}</p>
+      <h4>Seu caminho na trilha</h4>
+      <ol class="path">
+        <li class="step current">
+          <strong>{{ challenge.title }}</strong>
+          <span class="muted">Competência: {{ challenge.reward.competency }}</span>
+          <a [routerLink]="['/desafio', challenge.id]">
+            Abrir desafio<span class="visually-hidden">: {{ challenge.title }}</span>
+          </a>
+        </li>
+        @for (label of upcoming; track label) {
+          <li class="step soon">
+            <strong>{{ label }}</strong>
+            <span class="chip">Em breve</span>
+          </li>
+        }
+      </ol>
+    </section>
+  }
+</div>
