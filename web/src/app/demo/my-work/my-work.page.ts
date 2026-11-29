@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { DemoChallenge } from '../demo-content';
 import { DemoStateService } from '../demo-state.service';
 
 @Component({
@@ -8,5 +9,14 @@ import { DemoStateService } from '../demo-state.service';
   templateUrl: './my-work.page.html',
 })
 export class MyWorkPage {
-  protected readonly challenges = inject(DemoStateService).challenges;
+  private readonly state = inject(DemoStateService);
+  protected readonly challenges = this.state.challenges;
+
+  /** Situação do desafio: sem entrega, em andamento ou o último retorno ("Ajustar" ou "Aprovado"). */
+  protected statusLabel(challenge: DemoChallenge): string {
+    const status = this.state.status(challenge.id);
+    if (status === 'none') return 'Nenhuma entrega ainda';
+    if (status === 'in-progress') return 'Em andamento';
+    return challenge.examples[status].result;
+  }
 }

@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
-import { ChallengePlaceholderPage } from './challenge/challenge-placeholder.page';
+import { ChallengePage } from './challenge/challenge.page';
 import { DemoStateService } from './demo-state.service';
 import { DemoLayout } from './layout/demo-layout';
 import { LoginPage } from './login/login.page';
@@ -26,7 +26,7 @@ export const demoRoutes: Routes = [
       { path: 'trilhas', component: TracksPage, title: 'Trilhas · SkillQuest (demonstração)' },
       {
         path: 'desafio/:id',
-        component: ChallengePlaceholderPage,
+        component: ChallengePage,
         title: 'Desafio · SkillQuest (demonstração)',
       },
     ],
