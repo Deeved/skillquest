@@ -1,0 +1,159 @@
+<header class="page-header">
+  <h2>Seu avatar</h2>
+  <p class="muted">Os itens são apenas visuais.</p>
+</header>
+<p class="later-notice">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M15 4a5 5 0 0 0-5 7L3 18l3 3 7-7a5 5 0 0 0 7-5l-3 3-4-1-1-4z"></path>
+  </svg>
+  <span>Este editor completo está previsto para depois da primeira versão.</span>
+</p>
+<div class="avatar-editor">
+  <section class="avatar-preview" aria-label="Prévia">
+    <app-demo-avatar [avatar]="draft()" label="Prévia do avatar" />
+    <div class="actions">
+      <button type="button" class="btn-secondary" (click)="randomize()">Sortear</button>
+      <button type="button" class="btn-secondary" (click)="usePreset()">Usar modelo pronto</button>
+    </div>
+  </section>
+
+  <div class="avatar-options">
+    <section class="card" aria-labelledby="avatar-cabelo">
+      <h3 id="avatar-cabelo">Cabelo: {{ hairName() }}</h3>
+      <div class="hair-grid" role="group" aria-labelledby="avatar-cabelo">
+        @for (h of hairs; track h.id) {
+          <button
+            type="button"
+            class="hair-option"
+            [attr.aria-pressed]="!robot() && isSelected('hair', h.id)"
+            (click)="choose('hair', h.id)"
+          >
+            <!-- Miniatura decorativa, sem ids. -->
+            <svg viewBox="40 6 160 186" aria-hidden="true" focusable="false">
+              @if (h.back) {
+                <path [attr.d]="h.back" [attr.fill]="hairColor()"></path>
+              }
+              <path d="M104 140h32v42c-8 12-24 12-32 0z" [attr.fill]="thumbSkin()"></path>
+              <path [attr.d]="head" [attr.fill]="thumbSkin()"></path>
+              @if (h.front) {
+                <path [attr.d]="h.front" [attr.fill]="hairColor()"></path>
+              }
+              @if (h.shine) {
+                <path
+                  [attr.d]="h.shine"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  opacity="0.28"
+                ></path>
+              }
+              <circle cx="102" cy="108" r="5" fill="#1A1D2E"></circle>
+              <circle cx="138" cy="108" r="5" fill="#1A1D2E"></circle>
+            </svg>
+            <span>{{ h.label }}</span>
+            <svg class="pressed-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M4 12l5 5L20 6"></path>
+            </svg>
+          </button>
+        }
+      </div>
+    </section>
+
+    <div class="avatar-groups">
+      @for (g of swatchGroups; track g.field) {
+        <section class="card" [attr.aria-labelledby]="g.titleId">
+          <h3 [id]="g.titleId">{{ g.name }}: {{ selectedLabel(g.field) }}</h3>
+          <div class="swatches" role="group" [attr.aria-labelledby]="g.titleId">
+            @for (o of g.options; track o.id) {
+              <button
+                type="button"
+                class="swatch"
+                [attr.aria-label]="o.label"
+                [title]="o.label"
+                [attr.aria-pressed]="isSelected(g.field, o.id)"
+                (click)="choose(g.field, o.id)"
+              >
+                <span class="swatch-color" [style.background]="o.color">
+                  <svg class="swatch-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M5 12l4.5 4.5L19 7" stroke="#1A1D2E" stroke-width="6"></path>
+                    <path d="M5 12l4.5 4.5L19 7" stroke="#FFFFFF" stroke-width="3"></path>
+                  </svg>
+                </span>
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <div class="avatar-groups">
+      @for (g of choiceGroups; track g.field) {
+        <section class="card" [attr.aria-labelledby]="g.titleId">
+          <h3 [id]="g.titleId">{{ g.name }}</h3>
+          <div class="toggle-group" role="group" [attr.aria-labelledby]="g.titleId">
+            @for (o of g.options; track o.id) {
+              <button
+                type="button"
+                class="toggle"
+                [attr.aria-pressed]="isSelected(g.field, o.id)"
+                (click)="choose(g.field, o.id)"
+              >
+                <svg class="pressed-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 12l5 5L20 6"></path>
+                </svg>
+                {{ o.label }}
+              </button>
+            }
+          </div>
+          @if (g.field === 'kind' && robot()) {
+            <p class="muted">No robô, o cabelo e o tom de pele não aparecem.</p>
+          }
+        </section>
+      }
+    </div>
+
+    <section class="card" aria-labelledby="avatar-itens">
+      <h3 id="avatar-itens">Itens</h3>
+      <ul class="avatar-item-list">
+        @for (item of items(); track item.id) {
+          <li class="avatar-item" [class.unlocked]="item.unlocked" [class.worn]="item.worn">
+            <div class="grow">
+              <strong>{{ item.name }}</strong>
+              @if (!item.unlocked) {
+                <span class="muted">Aprovação no desafio “{{ item.challengeTitle }}”</span>
+              }
+            </div>
+            @if (item.unlocked) {
+              <span class="item-state">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M4 12l5 5L20 6"></path>
+                </svg>
+                {{ item.worn ? 'Em uso' : 'Liberado' }}
+              </span>
+              <button type="button" class="btn-secondary" (click)="toggleItem(item.id)">
+                {{ item.worn ? 'Tirar' : 'Vestir'
+                }}<span class="visually-hidden">: {{ item.name }}</span>
+              </button>
+            } @else {
+              <span class="item-state">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"></path>
+                </svg>
+                Bloqueado
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <div class="avatar-save">
+      <button type="button" class="btn-primary" (click)="save()">Salvar avatar</button>
+      @if (dirty()) {
+        <p class="unsaved">Há mudanças não salvas.</p>
+      }
+      <p class="save-status" role="status">{{ saveStatus() }}</p>
+    </div>
+  </div>
+</div>

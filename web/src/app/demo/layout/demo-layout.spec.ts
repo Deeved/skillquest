@@ -25,7 +25,15 @@ describe('DemoLayout', () => {
     const items = Array.from(nav().querySelectorAll('a, button')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(items).toEqual(['Meu trabalho', 'Trilhas', 'Perfil', 'Configurações', 'Tema', 'Sair']);
+    expect(items).toEqual([
+      'Meu trabalho',
+      'Trilhas',
+      'Perfil',
+      'Configurações',
+      'Avatar',
+      'Tema',
+      'Sair',
+    ]);
   });
 
   it('marca a tela atual no menu', () => {
@@ -46,7 +54,33 @@ describe('DemoLayout', () => {
         (b) => b.textContent?.trim() === 'Configurações',
       )!;
     const group = () => nav().querySelector('#menu-configuracoes') as HTMLElement;
-    const themeLink = () => group().querySelector('a') as HTMLAnchorElement;
+    const links = () => Array.from(group().querySelectorAll('a'));
+    const avatarLink = () => links()[0];
+    const themeLink = () => links()[1];
+
+    it('contém Avatar e depois Tema', () => {
+      expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Avatar', '/avatar'],
+        ['Tema', '/tema'],
+      ]);
+      expect(avatarLink().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('fica aberto e marca Avatar quando a tela atual é a do avatar', async () => {
+      await harness.navigateByUrl('/avatar');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+      expect(nav().querySelector('[aria-current="page"]')).toBe(avatarLink());
+    });
+
+    it('abre já na primeira carga quando a entrada é pela tela do avatar', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter(demoRoutes)] });
+      TestBed.inject(DemoStateService).signIn();
+      harness = await RouterTestingHarness.create('/avatar');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+    });
 
     it('é um botão que controla a lista, com ícones decorativos', () => {
       expect(toggle().getAttribute('type')).toBe('button');

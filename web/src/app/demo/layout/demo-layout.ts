@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DemoStateService } from '../demo-state.service';
 
-/** Telas do grupo "Configurações" do menu. A T-18 acrescenta o avatar. */
-const SETTINGS_ROUTES = ['/tema'];
+/** Telas do grupo "Configurações" do menu. */
+const SETTINGS_ROUTES = ['/avatar', '/tema'];
 const inSettings = (url: string) => SETTINGS_ROUTES.some((r) => url.split(/[?#]/)[0] === r);
 
 @Component({

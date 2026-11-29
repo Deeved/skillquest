@@ -45,7 +45,7 @@ describe('ThemePage', () => {
     expect(labels()).toEqual(['Em uso', 'Usar o tema Noturno', 'Usar o tema Alto contraste']);
     expect(status()).toBe('Tema em uso: Padrão.');
     expect(page().textContent).toContain(
-      'A marca e as ilustrações das trilhas mantêm as próprias cores em todos os temas.',
+      'A marca, o avatar e as ilustrações das trilhas mantêm as próprias cores em todos os temas.',
     );
   });
 

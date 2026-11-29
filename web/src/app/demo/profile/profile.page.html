@@ -27,6 +27,10 @@
 
   <section class="card" aria-labelledby="itens-titulo">
     <h3 id="itens-titulo">Itens de avatar liberados</h3>
+    <div class="profile-avatar">
+      <app-demo-avatar [avatar]="avatar()" />
+      <a routerLink="/avatar">Editar avatar</a>
+    </div>
     @if (avatarItems().length) {
       <ul class="avatar-items">
         @for (item of avatarItems(); track $index) {
@@ -44,7 +48,8 @@
       <div class="reset-confirm" role="group" aria-labelledby="reiniciar-confirmacao">
         <p id="reiniciar-confirmacao" tabindex="-1">
           Reiniciar apaga respostas, dicas, resultados, aprovações, a trilha selecionada e a pausa
-          das animações, e volta ao tema Padrão. A entrada continua. Quer reiniciar?
+          das animações, volta ao tema Padrão e ao avatar inicial e bloqueia de novo os itens de
+          avatar. A entrada continua. Quer reiniciar?
         </p>
         <div class="actions">
           <button type="button" class="btn-primary" (click)="confirmReset()">

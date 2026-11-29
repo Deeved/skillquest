@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { AVATAR_ITEM_DRAWINGS, DemoAvatar, INITIAL_AVATAR } from './avatar/avatar-parts';
 import rawContent from './content/demo-content.json';
 import { DEMO_THEMES, DemoStateService } from './demo-state.service';
 
@@ -238,5 +239,116 @@ describe('DemoStateService: desafio', () => {
     state.chooseResult(id, 'complete');
     expect(p().shown).toBe('incomplete');
     expect(state.approvals()[id]).toBeUndefined();
+  });
+});
+
+describe('DemoStateService: avatar', () => {
+  let state: DemoStateService;
+  const ids = rawContent.challenges.map((c) => c.id);
+  const approve = (id: string) => {
+    state.fillExample(id, 'complete');
+    state.saveDecision(id);
+    state.submit(id);
+  };
+
+  beforeEach(() => {
+    state = TestBed.inject(DemoStateService);
+  });
+
+  it('começa no avatar inicial, sem itens, e com os cinco itens bloqueados', () => {
+    expect(state.avatar()).toEqual(INITIAL_AVATAR);
+    expect(state.avatar().items).toEqual([]);
+    expect(state.unlockedItems()).toEqual([]);
+    ids.forEach((id) => expect(state.isItemUnlocked(id)).toBe(false));
+  });
+
+  it('cada desafio do conteúdo tem um desenho de item', () => {
+    expect(Object.keys(AVATAR_ITEM_DRAWINGS).sort()).toEqual([...ids].sort());
+  });
+
+  it('a aprovação libera o item do desafio, mas não veste', () => {
+    approve(ids[2]);
+    expect(state.unlockedItems()).toEqual([ids[2]]);
+    expect(state.isItemUnlocked(ids[2])).toBe(true);
+    expect(state.avatar().items).toEqual([]);
+    // "Ajustar" não libera.
+    state.fillExample(ids[0], 'incomplete');
+    state.saveDecision(ids[0]);
+    state.submit(ids[0]);
+    expect(state.isItemUnlocked(ids[0])).toBe(false);
+  });
+
+  it('salva aparência e vários itens liberados, na ordem do conteúdo, numa cópia própria', () => {
+    approve(ids[4]);
+    approve(ids[1]);
+    const avatar = {
+      ...INITIAL_AVATAR,
+      hair: 'afro',
+      accessory: 'glasses',
+      items: [ids[4], ids[1]],
+    };
+    expect(state.saveAvatar(avatar)).toBe('saved');
+    expect(state.avatar()).toEqual({ ...avatar, items: [ids[1], ids[4]] });
+    expect(state.avatar()).not.toBe(avatar);
+    // Tirar: salvar sem o item.
+    expect(state.saveAvatar({ ...state.avatar(), items: [ids[4]] })).toBe('saved');
+    expect(state.avatar().items).toEqual([ids[4]]);
+  });
+
+  it('item bloqueado não é vestido, nem por chamada direta: o salvamento inteiro é rejeitado', () => {
+    approve(ids[0]);
+    expect(state.saveAvatar({ ...INITIAL_AVATAR, hair: 'bun', items: [ids[0]] })).toBe('saved');
+    const before = state.avatar();
+    const attempt = { ...INITIAL_AVATAR, hair: 'braids', outfit: 'teal', items: [ids[0], ids[3]] };
+    expect(state.saveAvatar(attempt)).toBe('locked-item');
+    expect(state.avatar()).toBe(before);
+    expect(state.saveAvatar({ ...INITIAL_AVATAR, items: [ids[3]] })).toBe('locked-item');
+    expect(state.avatar()).toBe(before);
+  });
+
+  it('opção ou item fora da lista rejeita o salvamento e não altera nada', () => {
+    approve(ids[0]);
+    const before = state.avatar();
+    const unlocked = state.unlockedItems();
+    const invalid: unknown[] = [
+      { ...INITIAL_AVATAR, kind: 'alien' },
+      { ...INITIAL_AVATAR, hair: '' },
+      { ...INITIAL_AVATAR, skin: '#000000' },
+      { ...INITIAL_AVATAR, hairColor: 'Preto' },
+      { ...INITIAL_AVATAR, eyes: 'violet' },
+      { ...INITIAL_AVATAR, expression: 'sad' },
+      { ...INITIAL_AVATAR, outfit: 'indigo ' },
+      { ...INITIAL_AVATAR, accessory: 'hat' },
+      { ...INITIAL_AVATAR, items: ['nao-existe'] },
+      { ...INITIAL_AVATAR, items: [ids[0], ids[0]] },
+      { ...INITIAL_AVATAR, items: [1] },
+      { ...INITIAL_AVATAR, items: ids[0] },
+      { ...INITIAL_AVATAR, items: undefined },
+      null,
+    ];
+    for (const a of invalid) expect(state.saveAvatar(a as DemoAvatar)).toBe('invalid');
+    expect(state.avatar()).toBe(before);
+    expect(state.unlockedItems()).toEqual(unlocked);
+  });
+
+  it('"Sair" mantém o avatar salvo e os itens liberados', () => {
+    state.signIn();
+    approve(ids[1]);
+    state.saveAvatar({ ...INITIAL_AVATAR, kind: 'robot', items: [ids[1]] });
+    const saved = state.avatar();
+    state.signOut();
+    expect(state.avatar()).toBe(saved);
+    expect(state.unlockedItems()).toEqual([ids[1]]);
+  });
+
+  it('reiniciar volta ao avatar inicial e bloqueia os itens', () => {
+    state.signIn();
+    ids.forEach(approve);
+    state.saveAvatar({ ...INITIAL_AVATAR, hair: 'dreads', items: ids });
+    state.reset();
+    expect(state.avatar()).toEqual(INITIAL_AVATAR);
+    expect(state.unlockedItems()).toEqual([]);
+    expect(state.saveAvatar({ ...INITIAL_AVATAR, items: [ids[0]] })).toBe('locked-item');
+    expect(state.signedIn()).toBe(true);
   });
 });

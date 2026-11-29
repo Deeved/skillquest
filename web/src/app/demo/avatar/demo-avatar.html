@@ -1,0 +1,251 @@
+<!-- Camadas de trás para a frente, conforme referencia/B-Avatar-itens. Sem ids no SVG. -->
+<svg
+  class="avatar-svg"
+  viewBox="0 0 240 240"
+  role="img"
+  focusable="false"
+  [attr.aria-label]="name()"
+  [style.background]="background"
+>
+  <!-- 1. Mochila (parte de trás) -->
+  @if (worn().has('backpack')) {
+    <path d="M44 240v-52c0-20 14-32 32-32h88c18 0 32 12 32 32v52z" fill="#8A4B12"></path>
+    <path
+      d="M52 196c0-16 8-28 22-30M188 196c0-16-8-28-22-30"
+      fill="none"
+      stroke="#C97A2B"
+      stroke-width="6"
+      stroke-linecap="round"
+    ></path>
+  }
+  <!-- 2. Cabelo (parte de trás) -->
+  @if (hair().back) {
+    <path [attr.d]="hair().back" [attr.fill]="hairColor()"></path>
+  }
+  <!-- 3. Roupa -->
+  <path d="M40 240c3-40 34-60 80-60s77 20 80 60z" [attr.fill]="outfit()"></path>
+  <!-- 4. Pescoço e sombra -->
+  <path d="M104 140h32v42c-8 12-24 12-32 0z" [attr.fill]="skin()"></path>
+  <path d="M104 150c9 12 23 12 32 0v9c-8 12-24 12-32 0z" fill="#000000" opacity="0.14"></path>
+  <!-- 5. Brilho da gola, oculto com a jaqueta -->
+  @if (!worn().has('jacket')) {
+    <path
+      d="M101 183c8 17 30 17 38 0"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="5"
+      stroke-linecap="round"
+      opacity="0.35"
+    ></path>
+  }
+  <!-- 6. Jaqueta -->
+  @if (worn().has('jacket')) {
+    <path d="M40 240c3-40 31-58 63-62l17 34 17-34c32 4 60 22 63 62z" fill="#20243F"></path>
+    <path
+      d="M103 178l17 34-22-5-9-23zM137 178l-17 34 22-5 9-23z"
+      fill="#39406B"
+      stroke="#BFC4F0"
+      stroke-width="1.5"
+      stroke-linejoin="round"
+    ></path>
+    <path d="M120 212v28" stroke="#FFE29A" stroke-width="3" stroke-dasharray="3 2.5"></path>
+    <path
+      d="M52 218c8-12 17-20 29-26M188 218c-8-12-17-20-29-26"
+      fill="none"
+      stroke="#FFE29A"
+      stroke-width="5"
+      stroke-linecap="round"
+    ></path>
+  }
+  <!-- 7. Mochila (alças) -->
+  @if (worn().has('backpack')) {
+    <path
+      d="M78 174c-8 18-11 40-11 66h15c0-26 2-45 9-62zM162 174c8 18 11 40 11 66h-15c0-26-2-45-9-62z"
+      fill="#C97A2B"
+      stroke="#5E320A"
+      stroke-width="2"
+    ></path>
+    <rect x="65" y="205" width="18" height="9" rx="2.5" fill="#FFE29A"></rect>
+    <rect x="157" y="205" width="18" height="9" rx="2.5" fill="#FFE29A"></rect>
+  }
+  <!-- 8. Crachá -->
+  @if (worn().has('badge')) {
+    <path
+      d="M106 176l11 31M134 176l-11 31"
+      fill="none"
+      stroke="#E0455A"
+      stroke-width="4.5"
+      stroke-linecap="round"
+    ></path>
+    <rect x="115" y="202" width="10" height="8" rx="2" fill="#9A9CA6"></rect>
+    <rect
+      x="104"
+      y="207"
+      width="32"
+      height="27"
+      rx="4"
+      fill="#FFFFFF"
+      stroke="#1A1D2E"
+      stroke-width="2"
+    ></rect>
+    <circle cx="113" cy="217" r="4.5" fill="#3438A8"></circle>
+    <path d="M108 229c1-8 9-8 10 0z" fill="#3438A8"></path>
+    <path
+      d="M121 216h10M121 222h10M121 228h7"
+      stroke="#4B5069"
+      stroke-width="2.5"
+      stroke-linecap="round"
+    ></path>
+  }
+  <!-- 9. Orelhas -->
+  @if (!robot()) {
+    <circle cx="74" cy="112" r="10" [attr.fill]="skin()"></circle>
+    <circle cx="166" cy="112" r="10" [attr.fill]="skin()"></circle>
+  }
+  <!-- 10. Cabeça -->
+  <path [attr.d]="head()" [attr.fill]="skin()"></path>
+  <!-- 11. Cabelo (frente) e brilho -->
+  @if (hair().front) {
+    <path [attr.d]="hair().front" [attr.fill]="hairColor()"></path>
+  }
+  @if (hair().shine) {
+    <path
+      [attr.d]="hair().shine"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="3"
+      stroke-linecap="round"
+      opacity="0.28"
+    ></path>
+  }
+  <!-- 12. Antena do robô -->
+  @if (robot()) {
+    <path
+      d="M120 50V30M120 30a4 4 0 1 0 .1 0"
+      fill="none"
+      stroke="#4B5069"
+      stroke-width="5"
+      stroke-linecap="round"
+    ></path>
+  }
+  <!-- 13. Rosto -->
+  <path
+    d="M92 95q10-6 20-1M128 94q10-5 20 1"
+    fill="none"
+    stroke="#241713"
+    stroke-width="3.5"
+    stroke-linecap="round"
+  ></path>
+  <ellipse cx="102" cy="108" rx="7.5" ry="6.5" fill="#FFFFFF"></ellipse>
+  <ellipse cx="138" cy="108" rx="7.5" ry="6.5" fill="#FFFFFF"></ellipse>
+  <circle cx="103" cy="108.4" r="5.2" [attr.fill]="eyeColor()"></circle>
+  <circle cx="139" cy="108.4" r="5.2" [attr.fill]="eyeColor()"></circle>
+  <circle cx="103" cy="108.4" r="2.4" fill="#10121C"></circle>
+  <circle cx="139" cy="108.4" r="2.4" fill="#10121C"></circle>
+  <circle cx="104.8" cy="106.6" r="1.4" fill="#FFFFFF"></circle>
+  <circle cx="140.8" cy="106.6" r="1.4" fill="#FFFFFF"></circle>
+  <path
+    d="M121 112q-2 10-5 13 3 3 8 1"
+    fill="none"
+    stroke="#000000"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.25"
+  ></path>
+  <circle cx="90" cy="127" r="8" fill="#D9536A" opacity="0.14"></circle>
+  <circle cx="150" cy="127" r="8" fill="#D9536A" opacity="0.14"></circle>
+  <path
+    [attr.d]="mouth().d"
+    [attr.fill]="mouth().fill"
+    stroke="#5A1F22"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  ></path>
+  <!-- 14. Óculos ou aparelho auditivo -->
+  @if (avatar().accessory === 'glasses') {
+    <g fill="none" stroke="#1A1D2E" stroke-width="3">
+      <rect x="87" y="96" width="30" height="24" rx="10"></rect>
+      <rect x="123" y="96" width="30" height="24" rx="10"></rect>
+      <path d="M117 106q3-3 6 0M87 104l-12 3M153 104l12 3"></path>
+    </g>
+  }
+  @if (avatar().accessory === 'hearing-aid') {
+    <g>
+      <path
+        d="M168 99c13 2 13 22 2 27"
+        fill="none"
+        stroke="#FFFFFF"
+        stroke-width="9"
+        stroke-linecap="round"
+      ></path>
+      <path
+        d="M168 99c13 2 13 22 2 27"
+        fill="none"
+        stroke="#3438A8"
+        stroke-width="5"
+        stroke-linecap="round"
+      ></path>
+      <circle cx="167" cy="115" r="4" fill="#3438A8"></circle>
+    </g>
+  }
+  <!-- 15. Fone de ouvido -->
+  @if (worn().has('headphones')) {
+    <path
+      d="M97 166c-8 6-12 14-11 22M143 166c8 6 12 14 11 22"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="9"
+      stroke-linecap="round"
+    ></path>
+    <path
+      d="M97 166c-8 6-12 14-11 22M143 166c8 6 12 14 11 22"
+      fill="none"
+      stroke="#2B2F45"
+      stroke-width="6"
+      stroke-linecap="round"
+    ></path>
+    <g stroke="#FFFFFF" stroke-width="2">
+      <rect
+        x="72"
+        y="180"
+        width="27"
+        height="31"
+        rx="12"
+        fill="#12A594"
+        transform="rotate(14 85 196)"
+      ></rect>
+      <rect
+        x="141"
+        y="180"
+        width="27"
+        height="31"
+        rx="12"
+        fill="#12A594"
+        transform="rotate(-14 155 196)"
+      ></rect>
+    </g>
+    <g fill="#0B6F64">
+      <ellipse cx="86" cy="196" rx="6.5" ry="9" transform="rotate(14 86 196)"></ellipse>
+      <ellipse cx="154" cy="196" rx="6.5" ry="9" transform="rotate(-14 154 196)"></ellipse>
+    </g>
+  }
+  <!-- 16. Boné -->
+  @if (worn().has('cap')) {
+    <path d="M74 84C72 50 94 36 120 36s48 14 46 48c-30-9-62-9-92 0z" fill="#C0392B"></path>
+    <path
+      d="M104 40c-9 10-13 24-13 39M136 40c9 10 13 24 13 39"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="2"
+      opacity="0.45"
+    ></path>
+    <path
+      d="M72 82c30-11 66-11 96 0 12 3 16 12 3 12-34-9-68-9-102 0-13 0-9-9 3-12z"
+      fill="#8E2419"
+    ></path>
+    <circle cx="120" cy="37" r="4.5" fill="#8E2419"></circle>
+    <path d="M120 52l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFE29A"></path>
+  }
+</svg>
