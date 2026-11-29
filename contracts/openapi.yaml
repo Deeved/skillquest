@@ -77,6 +77,22 @@ paths:
         '422': { $ref: '#/components/responses/PasswordRejected' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         default: { $ref: '#/components/responses/Internal' }
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Confere se a API está no ar
+      description: >-
+        Não exige sessão nem confere o banco. Não traz versão nem dados internos. Outros métodos
+        respondem 405.
+      x-used-by: [Sem sessão]
+      security: []
+      responses:
+        '200':
+          description: API no ar.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+        default: { $ref: '#/components/responses/Internal' }
   /api/session:
     get:
       operationId: getSession
@@ -1953,6 +1969,12 @@ components:
       properties:
         link: { type: string, format: uri }
         expiresAt: { $ref: '#/components/schemas/Timestamp' }
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status: { type: string, const: ok }
     ErrorBadRequest:
       type: object
       additionalProperties: false

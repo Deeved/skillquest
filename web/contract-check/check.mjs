@@ -616,6 +616,7 @@ const NONE = ['Sem sessão'];
 export const REQUIRED_OPERATIONS = {
   acceptInvitation: ['post /api/invitations/{token}/accept', NONE],
   acceptPasswordReset: ['post /api/password-resets/{token}', NONE],
+  getHealth: ['get /api/health', NONE],
   getSession: ['get /api/session', ANY],
   createSession: ['post /api/session', NONE],
   deleteSession: ['delete /api/session', ANY],
