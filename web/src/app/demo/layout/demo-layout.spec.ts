@@ -25,12 +25,19 @@ describe('DemoLayout', () => {
     const items = Array.from(nav().querySelectorAll('a, button')).map((el) =>
       el.textContent?.trim(),
     );
-    expect(items).toEqual(['Meu trabalho', 'Trilhas', 'Sair']);
+    expect(items).toEqual(['Meu trabalho', 'Trilhas', 'Perfil', 'Sair']);
   });
 
   it('marca a tela atual no menu', () => {
     const current = nav().querySelector('[aria-current="page"]');
     expect(current?.textContent?.trim()).toBe('Meu trabalho');
+  });
+
+  it('marca Perfil no menu quando está no perfil', async () => {
+    await harness.navigateByUrl('/perfil');
+    const current = nav().querySelector('[aria-current="page"]');
+    expect(current?.textContent?.trim()).toBe('Perfil');
+    expect(current?.getAttribute('href')).toBe('/perfil');
   });
 
   it('não repete a marca SkillQuest no menu', () => {

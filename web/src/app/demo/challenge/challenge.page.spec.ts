@@ -2,11 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import rawContent from '../content/demo-content.json';
-import { DEMO_READY_CHALLENGES, DemoStateService } from '../demo-state.service';
+import { DemoStateService } from '../demo-state.service';
 import { demoRoutes } from '../demo.routes';
 
 // Os textos vêm sempre de content/; nada de desafio é copiado aqui.
-const readyId = DEMO_READY_CHALLENGES[0];
+// Os detalhes são testados no primeiro desafio; os cinco estão em challenge.roles.spec.ts.
+const readyId = rawContent.challenges[0].id;
 const c = rawContent.challenges.find((x) => x.id === readyId)!;
 const otherIds = rawContent.challenges.map((x) => x.id).filter((id) => id !== readyId);
 const decisionLabel = (id: string) => rawContent.decisions.find((d) => d.id === id)!.label;
@@ -417,14 +418,30 @@ describe('ChallengePage', () => {
       expect(progress().phase).toBe('result');
     });
 
-    it('o resultado não tem contestação, perfil, avatar, prazo nem próximo desafio', async () => {
+    it('o resultado não tem contestação, avatar, prazo nem próximo desafio', async () => {
       await fill('complete');
       await saveFirstDecision();
       await click('Enviar');
       const t = text();
-      ['Contestar', 'Ver no meu perfil', 'Personalizar avatar', 'prazo', 'próximo desafio'].forEach(
-        (s) => expect(t).not.toContain(s),
+      ['Contestar', 'Personalizar avatar', 'prazo', 'próximo desafio'].forEach((s) =>
+        expect(t).not.toContain(s),
       );
+    });
+
+    it('só o resultado "Aprovado" tem o link "Ver no meu perfil"', async () => {
+      const profileLinks = () =>
+        Array.from(page().querySelectorAll('a')).filter(
+          (a) => a.textContent?.trim() === 'Ver no meu perfil',
+        );
+      await fill('incomplete');
+      await saveFirstDecision();
+      await click('Enviar');
+      expect(profileLinks()).toHaveLength(0);
+      await click('Fazer nova tentativa');
+      await fill('complete');
+      await saveFirstDecision();
+      await click('Enviar');
+      expect(profileLinks().map((a) => a.getAttribute('href'))).toEqual(['/perfil']);
     });
   });
 
@@ -479,16 +496,17 @@ describe('ChallengePage', () => {
   });
 
   describe('outros desafios e erros', () => {
-    it.each(otherIds)('o desafio %s continua com a página provisória', async (id) => {
+    it.each(otherIds)('o desafio %s abre com as etapas, sem aviso provisório', async (id) => {
       await harness.navigateByUrl(`/desafio/${id}`);
       const ch = rawContent.challenges.find((x) => x.id === id)!;
       expect(page().querySelector('h2')?.textContent?.trim()).toBe(ch.title);
-      expect(text()).toContain('chegam na próxima parte da demonstração');
-      expect(page().querySelector('.step-button, textarea')).toBeNull();
+      expect(text()).not.toContain('chegam na próxima parte da demonstração');
+      expect(page().querySelectorAll('.step-button')).toHaveLength(rawContent.steps.length);
+      expect(page().querySelector('#f-invest')).not.toBeNull();
       expect(html()).not.toContain(ch.newInformation);
       state.setText(id, 'invest', 'x');
-      expect(state.progress(id).response.invest).toBe('');
-      expect(state.status(id)).toBe('none');
+      expect(state.progress(id).response.invest).toBe('x');
+      expect(state.progress(readyId).response.invest).toBe('');
     });
 
     it('avisa quando o desafio não existe', async () => {

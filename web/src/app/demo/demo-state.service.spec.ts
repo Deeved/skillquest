@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import rawContent from './content/demo-content.json';
-import { DEMO_READY_CHALLENGES, DemoStateService } from './demo-state.service';
+import { DemoStateService } from './demo-state.service';
 
 describe('DemoStateService', () => {
   let state: DemoStateService;
@@ -55,6 +55,40 @@ describe('DemoStateService', () => {
     expect(state.animationsPaused()).toBe(false);
   });
 
+  it('reiniciar apaga respostas, dicas, resultados, aprovações, trilha e pausa, mas mantém a entrada', () => {
+    const ids = rawContent.challenges.map((c) => c.id);
+    state.signIn();
+    for (const id of ids) {
+      state.revealHint(id);
+      state.selectTab(id, 'solution');
+      state.fillExample(id, 'complete');
+      state.saveDecision(id);
+      state.submit(id);
+    }
+    state.selectTrack(ids[4]);
+    state.toggleAnimations();
+    expect(Object.keys(state.approvals())).toHaveLength(ids.length);
+
+    state.reset();
+
+    expect(state.signedIn()).toBe(true);
+    expect(state.approvals()).toEqual({});
+    expect(state.selectedTrack()).toBe(ids[0]);
+    expect(state.animationsPaused()).toBe(false);
+    for (const id of ids) {
+      expect(state.status(id)).toBe('none');
+      expect(state.progress(id)).toEqual(state.progress('nao-existe'));
+    }
+    // Depois de reiniciar, tudo funciona de novo do começo.
+    state.fillExample(ids[0], 'complete');
+    expect(state.saveDecision(ids[0])).toBe('saved');
+  });
+
+  it('reiniciar sem entrada não entra', () => {
+    state.reset();
+    expect(state.signedIn()).toBe(false);
+  });
+
   it('encontra um desafio pelo id e devolve undefined para id desconhecido', () => {
     const first = rawContent.challenges[0];
     expect(state.challenge(first.id)?.title).toBe(first.title);
@@ -65,7 +99,7 @@ describe('DemoStateService', () => {
 
 describe('DemoStateService: desafio', () => {
   let state: DemoStateService;
-  const id = DEMO_READY_CHALLENGES[0];
+  const id = rawContent.challenges[0].id;
   const c = rawContent.challenges.find((x) => x.id === id)!;
   const p = () => state.progress(id);
 
@@ -73,12 +107,16 @@ describe('DemoStateService: desafio', () => {
     state = TestBed.inject(DemoStateService);
   });
 
-  it('habilita só os desafios prontos', () => {
-    expect(state.isReady(id)).toBe(true);
-    expect(state.isReady('nao-existe')).toBe(false);
-    rawContent.challenges
-      .filter((x) => !DEMO_READY_CHALLENGES.includes(x.id))
-      .forEach((x) => expect(state.isReady(x.id)).toBe(false));
+  it('habilita os cinco desafios do conteúdo e ignora id desconhecido', () => {
+    for (const x of rawContent.challenges) {
+      state.setText(x.id, 'invest', x.id);
+      expect(state.progress(x.id).response.invest).toBe(x.id);
+    }
+    state.setText('nao-existe', 'invest', 'x');
+    state.revealHint('nao-existe');
+    expect(state.progress('nao-existe').response.invest).toBe('');
+    expect(state.progress('nao-existe').hints).toBe(0);
+    expect(state.status('nao-existe')).toBe('none');
   });
 
   it('a situação vai de sem entrega a em andamento, Ajustar e Aprovado', () => {
@@ -96,6 +134,18 @@ describe('DemoStateService: desafio', () => {
     expect(state.submit(id)).toBe('result');
     expect(state.status(id)).toBe('complete');
     expect(state.approvals()).toEqual({ [id]: c.reward });
+  });
+
+  it('responder um desafio não altera os outros', () => {
+    const others = rawContent.challenges.filter((x) => x.id !== id);
+    const before = others.map((x) => state.progress(x.id));
+    state.revealHint(id);
+    state.fillExample(id, 'complete');
+    state.saveDecision(id);
+    state.submit(id);
+    expect(others.map((x) => state.progress(x.id))).toEqual(before);
+    others.forEach((x) => expect(state.status(x.id)).toBe('none'));
+    expect(Object.keys(state.approvals())).toEqual([id]);
   });
 
   it('não salva duas vezes nem envia antes de salvar', () => {

@@ -22,6 +22,7 @@
   --font-title: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #ffffff;
   --surface: #f3f4f9;
+  --tint: #eef0fd;
   --chip: #e5e7fa;
   --text: #1a1d2e;
   --muted: #4b5069;
@@ -34,6 +35,9 @@
   --nav: #171a3a;
   --nav-text: #d5d8f5;
   --nav-strong: #ffffff;
+  --ok-solid: #1e6b45;
+  --on-ok: #ffffff;
+  --warn: #7a4b00;
   --warn-bg: #fff3d1;
   --warn-fg: #4a3200;
   --hero: #3438a8;
@@ -1008,7 +1012,7 @@ fieldset[aria-invalid='true'] {
 
 .btn-secondary:hover,
 .toggle:hover,
-.step-button:hover:enabled {
+.step-button:hover:enabled:not([aria-current='step']) {
   background: var(--surface);
 }
 
@@ -1127,4 +1131,109 @@ fieldset[aria-invalid='true'] {
 .demo-tools {
   border-style: dashed;
   border-color: var(--field-line);
+}
+
+/* Ilustrações dos desafios (SVGs de content/ilustracoes/). */
+.case-art {
+  background: var(--tint);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.case-art > * {
+  display: block;
+}
+
+/* Entrada dos elementos das ilustrações, como na referência; repete a cada troca de parte. */
+@keyframes chega {
+  from {
+    opacity: 0;
+    transform: translateX(-26px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.case-art .chega1 {
+  animation: chega 0.5s ease-out 1.1s both;
+}
+
+.case-art .chega2 {
+  animation: chega 0.5s ease-out 2.2s both;
+}
+
+.case-art .chega3 {
+  animation: chega 0.5s ease-out 3.1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-art .chega1,
+  .case-art .chega2,
+  .case-art .chega3 {
+    animation: none;
+  }
+}
+
+.result-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+/* Perfil. */
+.profile .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile .card p {
+  margin: 0;
+}
+
+.skill-map,
+.competencies,
+.avatar-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skill-map > li {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.skill-map h4 {
+  margin: 0 0 4px;
+}
+
+.competencies li,
+.avatar-items li {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--tint);
+  border-left: 4px solid var(--amber);
+  font-weight: 600;
+}
+
+.reset-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reset-confirm p {
+  padding: 10px 14px;
+  border-left: 4px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 600;
 }

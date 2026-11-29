@@ -2,456 +2,458 @@
   <header class="page-header">
     <p class="muted">{{ c.role }}</p>
     <h2>{{ c.title }}</h2>
-    @if (ready()) {
-      <p class="muted">Caso fictício de exemplo. Responda aqui, sem escrever nem executar código.</p>
-    }
+    <p class="muted">Caso fictício de exemplo. Responda aqui, sem escrever nem executar código.</p>
   </header>
 
-  @if (!ready()) {
-    <div class="page-body">
-      <p class="card">As etapas deste desafio chegam na próxima parte da demonstração.</p>
-      <p><a routerLink="/meu-trabalho">Voltar para Meu trabalho</a></p>
-    </div>
-  } @else {
-    @let p = progress();
-    @let r = p.response;
-    <div class="page-body">
-      <p class="warn">Use apenas dados fictícios e nenhum código da empresa.</p>
+  @let p = progress();
+  @let r = p.response;
+  <div class="page-body">
+    <p class="warn">Use apenas dados fictícios e nenhum código da empresa.</p>
 
-      @switch (p.phase) {
-        @case ('result') {
-          @let shown = p.shown ?? approvedKey;
-          @let ex = c.examples[shown];
-          <section class="card result" aria-labelledby="resultado-titulo">
-            <p class="sim-badge">Exemplo simulado</p>
-            <h3 id="resultado-titulo" tabindex="-1">Resultado: {{ ex.result }}</h3>
-            <h4>Retorno</h4>
-            <p>{{ ex.feedback }}</p>
-            @if (shown === approvedKey && approval(); as reward) {
-              <dl class="reward">
-                <div>
-                  <dt>Competência registrada</dt>
-                  <dd>{{ reward.competency }}</dd>
-                </div>
-                <div>
-                  <dt>Item de avatar liberado</dt>
-                  <dd>{{ reward.avatarItem }}</dd>
-                </div>
-              </dl>
-            } @else {
-              <p class="muted">
-                A nova tentativa começa com as cinco etapas vazias. As dicas já abertas continuam.
-              </p>
-              <div class="actions">
-                <button type="button" class="btn-primary" (click)="retry()">
-                  Fazer nova tentativa
-                </button>
+    @switch (p.phase) {
+      @case ('result') {
+        @let shown = p.shown ?? approvedKey;
+        @let ex = c.examples[shown];
+        <section class="card result" aria-labelledby="resultado-titulo">
+          <p class="sim-badge">Exemplo simulado</p>
+          <h3 id="resultado-titulo" tabindex="-1">Resultado: {{ ex.result }}</h3>
+          <h4>Retorno</h4>
+          <p>{{ ex.feedback }}</p>
+          @if (shown === approvedKey && approval(); as reward) {
+            <dl class="reward">
+              <div>
+                <dt>Competência registrada</dt>
+                <dd>{{ reward.competency }}</dd>
               </div>
-            }
-            <p><a routerLink="/meu-trabalho">Voltar para Meu trabalho</a></p>
-          </section>
-        }
-
-        @case ('choosing') {
-          <section class="card" aria-labelledby="escolha-titulo">
-            <h3 id="escolha-titulo" tabindex="-1">Qual retorno de exemplo você quer ver?</h3>
-            <p>
-              Nesta demonstração, o texto não é analisado. Sua resposta não é igual a um dos
-              exemplos preparados. Escolha qual retorno de exemplo ver ou volte à resposta sem
-              enviar.
+              <div>
+                <dt>Item de avatar liberado</dt>
+                <dd>{{ reward.avatarItem }}</dd>
+              </div>
+            </dl>
+          } @else {
+            <p class="muted">
+              A nova tentativa começa com as cinco etapas vazias. As dicas já abertas continuam.
             </p>
             <div class="actions">
-              @for (key of exampleKeys; track key) {
-                <button type="button" class="btn-primary" (click)="chooseResult(key)">
-                  Ver o retorno “{{ c.examples[key].result }}”
-                </button>
-              }
-              <button type="button" class="btn-secondary" (click)="backToAnswer()">
-                Voltar à resposta
+              <button type="button" class="btn-primary" (click)="retry()">
+                Fazer nova tentativa
               </button>
             </div>
-          </section>
-        }
+          }
+          <p class="result-links">
+            @if (shown === approvedKey && approval()) {
+              <a routerLink="/perfil">Ver no meu perfil</a>
+            }
+            <a routerLink="/meu-trabalho">Voltar para Meu trabalho</a>
+          </p>
+        </section>
+      }
 
-        @default {
-          <section class="card" aria-labelledby="material-titulo">
-            <h3 id="material-titulo">Material</h3>
-            <div class="toggle-group" role="group" aria-label="Partes do material">
-              @for (t of tabs; track t.id) {
+      @case ('choosing') {
+        <section class="card" aria-labelledby="escolha-titulo">
+          <h3 id="escolha-titulo" tabindex="-1">Qual retorno de exemplo você quer ver?</h3>
+          <p>
+            Nesta demonstração, o texto não é analisado. Sua resposta não é igual a um dos exemplos
+            preparados. Escolha qual retorno de exemplo ver ou volte à resposta sem enviar.
+          </p>
+          <div class="actions">
+            @for (key of exampleKeys; track key) {
+              <button type="button" class="btn-primary" (click)="chooseResult(key)">
+                Ver o retorno “{{ c.examples[key].result }}”
+              </button>
+            }
+            <button type="button" class="btn-secondary" (click)="backToAnswer()">
+              Voltar à resposta
+            </button>
+          </div>
+        </section>
+      }
+
+      @default {
+        <section class="card" aria-labelledby="material-titulo">
+          <h3 id="material-titulo">Material</h3>
+          <div class="toggle-group" role="group" aria-label="Partes do material">
+            @for (t of tabs; track t.id) {
+              <button
+                type="button"
+                class="toggle"
+                [attr.aria-pressed]="p.tab === t.id"
+                (click)="selectTab(t.id)"
+              >
+                {{ t.label }}
+              </button>
+            }
+          </div>
+          <div class="material">
+            @switch (p.tab) {
+              @case ('request') {
+                @if (illustrations(); as art) {
+                  <div class="case-art">
+                    <ng-container *ngComponentOutlet="art.case" />
+                  </div>
+                }
+                <p><strong>Pedido:</strong> {{ c.request }}</p>
+                <p><strong>Cenário:</strong> {{ c.scenario }}</p>
+              }
+              @case ('solution') {
+                @if (illustrations(); as art) {
+                  <div class="case-art">
+                    <ng-container *ngComponentOutlet="art.solution" />
+                  </div>
+                }
+                <p><strong>Solução da IA:</strong> {{ c.aiSolution }}</p>
+              }
+              @case ('evidence') {
+                <ol>
+                  @for (e of c.evidence; track $index) {
+                    <li>{{ e }}</li>
+                  }
+                </ol>
+              }
+            }
+          </div>
+        </section>
+
+        <nav aria-label="Etapas">
+          <ol class="step-list">
+            @for (s of steps; track $index; let i = $index) {
+              @let n = i + 1;
+              @let closed = n === steps.length && !p.saved;
+              <li>
                 <button
                   type="button"
-                  class="toggle"
-                  [attr.aria-pressed]="p.tab === t.id"
-                  (click)="selectTab(t.id)"
+                  class="step-button"
+                  [attr.aria-current]="p.step === n ? 'step' : null"
+                  [disabled]="closed"
+                  (click)="goToStep(n)"
                 >
-                  {{ t.label }}
+                  {{ n }}. {{ s.name }}{{ closed ? ' (fechada)' : ''
+                  }}{{ p.saved && n < steps.length ? ' (salva)' : '' }}
                 </button>
-              }
-            </div>
-            <div class="material">
-              @switch (p.tab) {
-                @case ('request') {
-                  <p><strong>Pedido:</strong> {{ c.request }}</p>
-                  <p><strong>Cenário:</strong> {{ c.scenario }}</p>
-                }
-                @case ('solution') {
-                  <p><strong>Solução da IA:</strong> {{ c.aiSolution }}</p>
-                }
-                @case ('evidence') {
-                  <ol>
-                    @for (e of c.evidence; track $index) {
-                      <li>{{ e }}</li>
-                    }
-                  </ol>
-                }
-              }
-            </div>
-          </section>
-
-          <nav aria-label="Etapas">
-            <ol class="step-list">
-              @for (s of steps; track $index; let i = $index) {
-                @let n = i + 1;
-                @let closed = n === steps.length && !p.saved;
-                <li>
-                  <button
-                    type="button"
-                    class="step-button"
-                    [attr.aria-current]="p.step === n ? 'step' : null"
-                    [disabled]="closed"
-                    (click)="goToStep(n)"
-                  >
-                    {{ n }}. {{ s.name }}{{ closed ? ' (fechada)' : '' }}{{
-                      p.saved && n < steps.length ? ' (salva)' : ''
-                    }}
-                  </button>
-                </li>
-              }
-            </ol>
-            @if (!p.saved) {
-              <p class="muted">A etapa 5 abre depois que a primeira decisão for salva.</p>
+              </li>
             }
-          </nav>
+          </ol>
+          @if (!p.saved) {
+            <p class="muted">A etapa 5 abre depois que a primeira decisão for salva.</p>
+          }
+        </nav>
 
-          <section class="card step-panel" aria-labelledby="etapa-titulo">
-            <h3 id="etapa-titulo" tabindex="-1">{{ p.step }}. {{ steps[p.step - 1].name }}</h3>
-            <p class="muted">Orientação: {{ steps[p.step - 1].guide }}</p>
+        <section class="card step-panel" aria-labelledby="etapa-titulo">
+          <h3 id="etapa-titulo" tabindex="-1">{{ p.step }}. {{ steps[p.step - 1].name }}</h3>
+          <p class="muted">Orientação: {{ steps[p.step - 1].guide }}</p>
 
-            @if (p.saved && p.step < steps.length) {
-              <p class="note">
-                Primeira decisão salva. As etapas 1 a 4 não podem mais ser alteradas.
-              </p>
-              <div class="summary">
-                @switch (p.step) {
-                  @case (1) {
-                    <p>{{ r.invest || 'Sem anotações.' }}</p>
-                  }
-                  @case (2) {
-                    @for (concern of r.concerns; track $index; let i = $index) {
-                      <h4>Risco {{ i + 1 }}</h4>
-                      <p>
-                        <strong>Itens marcados:</strong>
-                        {{ labels(concern.ids, c.items).join('; ') || 'nenhum item marcado' }}
-                      </p>
-                      <p><strong>Risco:</strong> {{ concern.risk }}</p>
-                      <p><strong>Consequência:</strong> {{ concern.cons }}</p>
-                    }
-                  }
-                  @case (3) {
-                    <p><strong>Decisão:</strong> {{ decisionLabel(r.choice) }}</p>
-                    <p><strong>Justificativa:</strong> {{ r.just }}</p>
-                  }
-                  @case (4) {
-                    <p>
-                      <strong>O que precisa ser conferido:</strong>
-                      {{ labels(r.vids, c.checks).join('; ') || 'nenhum item marcado' }}
-                    </p>
-                    <p><strong>Como conferir:</strong> {{ r.vnotes }}</p>
-                  }
-                }
-              </div>
-            } @else {
+          @if (p.saved && p.step < steps.length) {
+            <p class="note">
+              Primeira decisão salva. As etapas 1 a 4 não podem mais ser alteradas.
+            </p>
+            <div class="summary">
               @switch (p.step) {
                 @case (1) {
-                  <p>Olhe o material antes de julgar a solução.</p>
-                  <div class="field">
-                    <label for="f-invest">O que você observou?</label>
-                    <textarea
-                      id="f-invest"
-                      rows="5"
-                      [attr.maxlength]="textLimit"
-                      aria-describedby="c-invest"
-                      [value]="r.invest"
-                      (input)="setText('invest', $event)"
-                    ></textarea>
-                    <span id="c-invest" class="counter">{{ counter(r.invest) }}</span>
-                  </div>
+                  <p>{{ r.invest || 'Sem anotações.' }}</p>
                 }
                 @case (2) {
-                  @let concern = r.concerns[p.risk];
-                  <p>Um risco já permite avançar. Adicione outros se precisar.</p>
-                  <div class="toggle-group" role="group" aria-label="Riscos">
-                    @for (x of r.concerns; track $index; let i = $index) {
-                      <button
-                        type="button"
-                        class="toggle"
-                        [attr.aria-pressed]="p.risk === i"
-                        (click)="selectConcern(i)"
-                      >
-                        Risco {{ i + 1 }}
-                      </button>
-                    }
-                  </div>
-                  <fieldset>
-                    <legend>O que preocupa no risco {{ p.risk + 1 }}? Marque os itens.</legend>
-                    @for (item of c.items; track $index; let i = $index) {
-                      <label class="option">
-                        <input
-                          type="checkbox"
-                          [checked]="concern.ids.includes(i)"
-                          (change)="toggleConcernItem(i)"
-                        />
-                        {{ item }}
-                      </label>
-                    }
-                  </fieldset>
-                  <div class="field">
-                    <label for="f-risk">Qual é o risco?</label>
-                    <textarea
-                      id="f-risk"
-                      rows="3"
-                      [attr.maxlength]="textLimit"
-                      aria-describedby="c-risk"
-                      [value]="concern.risk"
-                      (input)="setConcernText('risk', $event)"
-                    ></textarea>
-                    <span id="c-risk" class="counter">{{ counter(concern.risk) }}</span>
-                  </div>
-                  <div class="field">
-                    <label for="f-cons">Qual é a consequência?</label>
-                    <textarea
-                      id="f-cons"
-                      rows="3"
-                      [attr.maxlength]="textLimit"
-                      aria-describedby="c-cons"
-                      [value]="concern.cons"
-                      (input)="setConcernText('cons', $event)"
-                    ></textarea>
-                    <span id="c-cons" class="counter">{{ counter(concern.cons) }}</span>
-                  </div>
-                  <div class="actions">
-                    <button
-                      type="button"
-                      class="btn-secondary"
-                      [disabled]="r.concerns.length >= maxConcerns"
-                      aria-describedby="risk-limit"
-                      (click)="addConcern()"
-                    >
-                      Adicionar outro risco
-                    </button>
-                    <span id="risk-limit" class="muted">Limite de {{ maxConcerns }} riscos.</span>
-                  </div>
+                  @for (concern of r.concerns; track $index; let i = $index) {
+                    <h4>Risco {{ i + 1 }}</h4>
+                    <p>
+                      <strong>Itens marcados:</strong>
+                      {{ labels(concern.ids, c.items).join('; ') || 'nenhum item marcado' }}
+                    </p>
+                    <p><strong>Risco:</strong> {{ concern.risk }}</p>
+                    <p><strong>Consequência:</strong> {{ concern.cons }}</p>
+                  }
                 }
                 @case (3) {
-                  <p>Você pode mudar de ideia até salvar a primeira decisão.</p>
-                  <fieldset
-                    [attr.aria-invalid]="invalid('choice') || null"
-                    [attr.aria-describedby]="invalid('choice') ? 'erro' : null"
+                  <p><strong>Decisão:</strong> {{ decisionLabel(r.choice) }}</p>
+                  <p><strong>Justificativa:</strong> {{ r.just }}</p>
+                }
+                @case (4) {
+                  <p>
+                    <strong>O que precisa ser conferido:</strong>
+                    {{ labels(r.vids, c.checks).join('; ') || 'nenhum item marcado' }}
+                  </p>
+                  <p><strong>Como conferir:</strong> {{ r.vnotes }}</p>
+                }
+              }
+            </div>
+          } @else {
+            @switch (p.step) {
+              @case (1) {
+                <p>Olhe o material antes de julgar a solução.</p>
+                <div class="field">
+                  <label for="f-invest">O que você observou?</label>
+                  <textarea
+                    id="f-invest"
+                    rows="5"
+                    [attr.maxlength]="textLimit"
+                    aria-describedby="c-invest"
+                    [value]="r.invest"
+                    (input)="setText('invest', $event)"
+                  ></textarea>
+                  <span id="c-invest" class="counter">{{ counter(r.invest) }}</span>
+                </div>
+              }
+              @case (2) {
+                @let concern = r.concerns[p.risk];
+                <p>Um risco já permite avançar. Adicione outros se precisar.</p>
+                <div class="toggle-group" role="group" aria-label="Riscos">
+                  @for (x of r.concerns; track $index; let i = $index) {
+                    <button
+                      type="button"
+                      class="toggle"
+                      [attr.aria-pressed]="p.risk === i"
+                      (click)="selectConcern(i)"
+                    >
+                      Risco {{ i + 1 }}
+                    </button>
+                  }
+                </div>
+                <fieldset>
+                  <legend>O que preocupa no risco {{ p.risk + 1 }}? Marque os itens.</legend>
+                  @for (item of c.items; track $index; let i = $index) {
+                    <label class="option">
+                      <input
+                        type="checkbox"
+                        [checked]="concern.ids.includes(i)"
+                        (change)="toggleConcernItem(i)"
+                      />
+                      {{ item }}
+                    </label>
+                  }
+                </fieldset>
+                <div class="field">
+                  <label for="f-risk">Qual é o risco?</label>
+                  <textarea
+                    id="f-risk"
+                    rows="3"
+                    [attr.maxlength]="textLimit"
+                    aria-describedby="c-risk"
+                    [value]="concern.risk"
+                    (input)="setConcernText('risk', $event)"
+                  ></textarea>
+                  <span id="c-risk" class="counter">{{ counter(concern.risk) }}</span>
+                </div>
+                <div class="field">
+                  <label for="f-cons">Qual é a consequência?</label>
+                  <textarea
+                    id="f-cons"
+                    rows="3"
+                    [attr.maxlength]="textLimit"
+                    aria-describedby="c-cons"
+                    [value]="concern.cons"
+                    (input)="setConcernText('cons', $event)"
+                  ></textarea>
+                  <span id="c-cons" class="counter">{{ counter(concern.cons) }}</span>
+                </div>
+                <div class="actions">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    [disabled]="r.concerns.length >= maxConcerns"
+                    aria-describedby="risk-limit"
+                    (click)="addConcern()"
                   >
-                    <legend>O que você faria com a solução?</legend>
-                    @for (d of decisions; track d.id) {
+                    Adicionar outro risco
+                  </button>
+                  <span id="risk-limit" class="muted">Limite de {{ maxConcerns }} riscos.</span>
+                </div>
+              }
+              @case (3) {
+                <p>Você pode mudar de ideia até salvar a primeira decisão.</p>
+                <fieldset
+                  [attr.aria-invalid]="invalid('choice') || null"
+                  [attr.aria-describedby]="invalid('choice') ? 'erro' : null"
+                >
+                  <legend>O que você faria com a solução?</legend>
+                  @for (d of decisions; track d.id) {
+                    <label class="option">
+                      <input
+                        type="radio"
+                        name="choice"
+                        [value]="d.id"
+                        [checked]="r.choice === d.id"
+                        (change)="setChoice(d.id)"
+                      />
+                      {{ d.label }}
+                    </label>
+                  }
+                </fieldset>
+                <div class="field">
+                  <label for="f-just">Justifique sua decisão</label>
+                  <textarea
+                    id="f-just"
+                    rows="4"
+                    [attr.maxlength]="textLimit"
+                    [attr.aria-invalid]="invalid('just') || null"
+                    [attr.aria-describedby]="invalid('just') ? 'c-just erro' : 'c-just'"
+                    [value]="r.just"
+                    (input)="setText('just', $event)"
+                  ></textarea>
+                  <span id="c-just" class="counter">{{ counter(r.just) }}</span>
+                </div>
+              }
+              @case (4) {
+                <p>Planeje a conferência antes da liberação.</p>
+                <fieldset>
+                  <legend>O que precisa ser conferido?</legend>
+                  @for (check of c.checks; track $index; let i = $index) {
+                    <label class="option">
+                      <input
+                        type="checkbox"
+                        [checked]="r.vids.includes(i)"
+                        (change)="toggleCheck(i)"
+                      />
+                      {{ check }}
+                    </label>
+                  }
+                </fieldset>
+                <div class="field">
+                  <label for="f-vnotes">Como você faria essa conferência?</label>
+                  <textarea
+                    id="f-vnotes"
+                    rows="4"
+                    [attr.maxlength]="textLimit"
+                    aria-describedby="c-vnotes"
+                    [value]="r.vnotes"
+                    (input)="setText('vnotes', $event)"
+                  ></textarea>
+                  <span id="c-vnotes" class="counter">{{ counter(r.vnotes) }}</span>
+                </div>
+                <p class="note">
+                  Ao salvar, as etapas 1 a 4 ficam fechadas e aparece a informação da etapa 5.
+                </p>
+              }
+              @case (5) {
+                <p class="new-info"><strong>Informação nova:</strong> {{ c.newInformation }}</p>
+                <p><strong>Primeira decisão salva:</strong> {{ decisionLabel(r.choice) }}</p>
+                <fieldset
+                  [attr.aria-invalid]="invalid('outcome') || null"
+                  [attr.aria-describedby]="invalid('outcome') ? 'erro' : null"
+                >
+                  <legend>Sua decisão muda?</legend>
+                  @for (o of reassessments; track o.id) {
+                    <label class="option">
+                      <input
+                        type="radio"
+                        name="outcome"
+                        [value]="o.id"
+                        [checked]="r.outcome === o.id"
+                        (change)="setOutcome(o.id)"
+                      />
+                      {{ o.label }}
+                    </label>
+                  }
+                </fieldset>
+                @if (changing()) {
+                  <fieldset
+                    [attr.aria-invalid]="invalid('newChoice') || null"
+                    [attr.aria-describedby]="invalid('newChoice') ? 'erro' : null"
+                  >
+                    <legend>Qual é a nova decisão?</legend>
+                    @for (d of otherDecisions(); track d.id) {
                       <label class="option">
                         <input
                           type="radio"
-                          name="choice"
+                          name="newChoice"
                           [value]="d.id"
-                          [checked]="r.choice === d.id"
-                          (change)="setChoice(d.id)"
+                          [checked]="r.newChoice === d.id"
+                          (change)="setNewChoice(d.id)"
                         />
                         {{ d.label }}
                       </label>
                     }
                   </fieldset>
-                  <div class="field">
-                    <label for="f-just">Justifique sua decisão</label>
-                    <textarea
-                      id="f-just"
-                      rows="4"
-                      [attr.maxlength]="textLimit"
-                      [attr.aria-invalid]="invalid('just') || null"
-                      [attr.aria-describedby]="invalid('just') ? 'c-just erro' : 'c-just'"
-                      [value]="r.just"
-                      (input)="setText('just', $event)"
-                    ></textarea>
-                    <span id="c-just" class="counter">{{ counter(r.just) }}</span>
-                  </div>
                 }
-                @case (4) {
-                  <p>Planeje a conferência antes da liberação.</p>
-                  <fieldset>
-                    <legend>O que precisa ser conferido?</legend>
-                    @for (check of c.checks; track $index; let i = $index) {
-                      <label class="option">
-                        <input
-                          type="checkbox"
-                          [checked]="r.vids.includes(i)"
-                          (change)="toggleCheck(i)"
-                        />
-                        {{ check }}
-                      </label>
-                    }
-                  </fieldset>
-                  <div class="field">
-                    <label for="f-vnotes">Como você faria essa conferência?</label>
-                    <textarea
-                      id="f-vnotes"
-                      rows="4"
-                      [attr.maxlength]="textLimit"
-                      aria-describedby="c-vnotes"
-                      [value]="r.vnotes"
-                      (input)="setText('vnotes', $event)"
-                    ></textarea>
-                    <span id="c-vnotes" class="counter">{{ counter(r.vnotes) }}</span>
-                  </div>
-                  <p class="note">
-                    Ao salvar, as etapas 1 a 4 ficam fechadas e aparece a informação da etapa 5.
-                  </p>
-                }
-                @case (5) {
-                  <p class="new-info"><strong>Informação nova:</strong> {{ c.newInformation }}</p>
-                  <p>
-                    <strong>Primeira decisão salva:</strong> {{ decisionLabel(r.choice) }}
-                  </p>
-                  <fieldset
-                    [attr.aria-invalid]="invalid('outcome') || null"
-                    [attr.aria-describedby]="invalid('outcome') ? 'erro' : null"
-                  >
-                    <legend>Sua decisão muda?</legend>
-                    @for (o of reassessments; track o.id) {
-                      <label class="option">
-                        <input
-                          type="radio"
-                          name="outcome"
-                          [value]="o.id"
-                          [checked]="r.outcome === o.id"
-                          (change)="setOutcome(o.id)"
-                        />
-                        {{ o.label }}
-                      </label>
-                    }
-                  </fieldset>
-                  @if (changing()) {
-                    <fieldset
-                      [attr.aria-invalid]="invalid('newChoice') || null"
-                      [attr.aria-describedby]="invalid('newChoice') ? 'erro' : null"
-                    >
-                      <legend>Qual é a nova decisão?</legend>
-                      @for (d of otherDecisions(); track d.id) {
-                        <label class="option">
-                          <input
-                            type="radio"
-                            name="newChoice"
-                            [value]="d.id"
-                            [checked]="r.newChoice === d.id"
-                            (change)="setNewChoice(d.id)"
-                          />
-                          {{ d.label }}
-                        </label>
-                      }
-                    </fieldset>
-                  }
-                  <div class="field">
-                    <label for="f-rejust">Justifique</label>
-                    <textarea
-                      id="f-rejust"
-                      rows="4"
-                      [attr.maxlength]="textLimit"
-                      [attr.aria-invalid]="invalid('rejust') || null"
-                      [attr.aria-describedby]="invalid('rejust') ? 'c-rejust erro' : 'c-rejust'"
-                      [value]="r.rejust"
-                      (input)="setText('rejust', $event)"
-                    ></textarea>
-                    <span id="c-rejust" class="counter">{{ counter(r.rejust) }}</span>
-                  </div>
-                  <div class="field">
-                    <label for="f-ai">Como você usou IA nesta resposta? (opcional)</label>
-                    <textarea
-                      id="f-ai"
-                      rows="3"
-                      [attr.maxlength]="textLimit"
-                      aria-describedby="h-ai c-ai"
-                      [value]="r.ai"
-                      (input)="setText('ai', $event)"
-                    ></textarea>
-                    <span id="h-ai" class="muted">
-                      Opcional. Não altera o resultado. Contar como você usou IA nos ajuda a entender
-                      como melhorar a interação com ela.
-                    </span>
-                    <span id="c-ai" class="counter">{{ counter(r.ai) }}</span>
-                  </div>
-                }
+                <div class="field">
+                  <label for="f-rejust">Justifique</label>
+                  <textarea
+                    id="f-rejust"
+                    rows="4"
+                    [attr.maxlength]="textLimit"
+                    [attr.aria-invalid]="invalid('rejust') || null"
+                    [attr.aria-describedby]="invalid('rejust') ? 'c-rejust erro' : 'c-rejust'"
+                    [value]="r.rejust"
+                    (input)="setText('rejust', $event)"
+                  ></textarea>
+                  <span id="c-rejust" class="counter">{{ counter(r.rejust) }}</span>
+                </div>
+                <div class="field">
+                  <label for="f-ai">Como você usou IA nesta resposta? (opcional)</label>
+                  <textarea
+                    id="f-ai"
+                    rows="3"
+                    [attr.maxlength]="textLimit"
+                    aria-describedby="h-ai c-ai"
+                    [value]="r.ai"
+                    (input)="setText('ai', $event)"
+                  ></textarea>
+                  <span id="h-ai" class="muted">
+                    Opcional. Não altera o resultado. Contar como você usou IA nos ajuda a entender
+                    como melhorar a interação com ela.
+                  </span>
+                  <span id="c-ai" class="counter">{{ counter(r.ai) }}</span>
+                </div>
               }
             }
+          }
 
-            <p id="erro" class="error" role="alert">{{ errorText() }}</p>
+          <p id="erro" class="error" role="alert">{{ errorText() }}</p>
 
-            <div class="actions">
-              @if (p.step > 1) {
-                <button type="button" class="btn-secondary" (click)="goToStep(p.step - 1)">
-                  Etapa anterior
-                </button>
-              }
-              @if (p.step < steps.length && (p.saved || p.step < steps.length - 1)) {
-                <button type="button" class="btn-secondary" (click)="goToStep(p.step + 1)">
-                  Próxima etapa
-                </button>
-              }
-              @if (!p.saved && p.step === steps.length - 1) {
-                <button type="button" class="btn-primary" (click)="save()">
-                  Salvar primeira decisão
-                </button>
-              }
-              @if (p.saved && p.step === steps.length) {
-                <button type="button" class="btn-primary" (click)="submit()">Enviar</button>
-              }
-            </div>
-          </section>
-
-          <section class="card hints" aria-labelledby="dicas-titulo">
-            <h3 id="dicas-titulo">Dicas ({{ p.hints }} de {{ c.hints.length }})</h3>
-            <ol aria-live="polite">
-              @for (hint of c.hints.slice(0, p.hints); track $index) {
-                <li>{{ hint }}</li>
-              }
-            </ol>
-            @if (p.hints < c.hints.length) {
-              <button type="button" class="btn-secondary" (click)="revealHint()">
-                Ver dica {{ p.hints + 1 }} de {{ c.hints.length }}
+          <div class="actions">
+            @if (p.step > 1) {
+              <button type="button" class="btn-secondary" (click)="goToStep(p.step - 1)">
+                Etapa anterior
               </button>
             }
-          </section>
+            @if (p.step < steps.length && (p.saved || p.step < steps.length - 1)) {
+              <button type="button" class="btn-secondary" (click)="goToStep(p.step + 1)">
+                Próxima etapa
+              </button>
+            }
+            @if (!p.saved && p.step === steps.length - 1) {
+              <button type="button" class="btn-primary" (click)="save()">
+                Salvar primeira decisão
+              </button>
+            }
+            @if (p.saved && p.step === steps.length) {
+              <button type="button" class="btn-primary" (click)="submit()">Enviar</button>
+            }
+          </div>
+        </section>
 
-          <section class="card demo-tools" aria-labelledby="exemplos-titulo">
-            <h3 id="exemplos-titulo">Demonstração: preencher com um exemplo</h3>
-            <p class="muted">
-              @if (p.saved) {
-                Preenche só a etapa 5 e o relato de uso de IA.
-              } @else {
-                Preenche toda a resposta. Você pode alterá-la antes de salvar.
-              }
-            </p>
-            <div class="actions">
-              @for (key of exampleKeys; track key) {
-                <button type="button" class="btn-secondary" (click)="fillExample(key)">
-                  Preencher: {{ c.examples[key].label }}
-                </button>
-              }
-            </div>
-          </section>
-        }
+        <section class="card hints" aria-labelledby="dicas-titulo">
+          <h3 id="dicas-titulo">Dicas ({{ p.hints }} de {{ c.hints.length }})</h3>
+          <ol aria-live="polite">
+            @for (hint of c.hints.slice(0, p.hints); track $index) {
+              <li>{{ hint }}</li>
+            }
+          </ol>
+          @if (p.hints < c.hints.length) {
+            <button type="button" class="btn-secondary" (click)="revealHint()">
+              Ver dica {{ p.hints + 1 }} de {{ c.hints.length }}
+            </button>
+          }
+        </section>
+
+        <section class="card demo-tools" aria-labelledby="exemplos-titulo">
+          <h3 id="exemplos-titulo">Demonstração: preencher com um exemplo</h3>
+          <p class="muted">
+            @if (p.saved) {
+              Preenche só a etapa 5 e o relato de uso de IA.
+            } @else {
+              Preenche toda a resposta. Você pode alterá-la antes de salvar.
+            }
+          </p>
+          <div class="actions">
+            @for (key of exampleKeys; track key) {
+              <button type="button" class="btn-secondary" (click)="fillExample(key)">
+                Preencher: {{ c.examples[key].label }}
+              </button>
+            }
+          </div>
+        </section>
       }
-    </div>
-  }
+    }
+  </div>
 } @else {
   <header class="page-header">
     <h2>Desafio não encontrado</h2>

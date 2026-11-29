@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import rawContent from './content/demo-content.json';
-import { DEMO_READY_CHALLENGES } from './demo-state.service';
 import { demoRoutes } from './demo.routes';
 
 describe('Demonstração sem armazenamento nem rede', () => {
@@ -11,7 +10,7 @@ describe('Demonstração sem armazenamento nem rede', () => {
     vi.unstubAllGlobals();
   });
 
-  it('não grava no navegador nem faz pedido de rede em todo o fluxo, até a recompensa', async () => {
+  it('não grava no navegador nem faz pedido de rede nos cinco desafios, no perfil e ao reiniciar', async () => {
     const storage = (['setItem', 'getItem', 'removeItem', 'clear'] as const).map((m) =>
       vi.spyOn(Storage.prototype, m),
     );
@@ -38,23 +37,28 @@ describe('Demonstração sem armazenamento nem rede', () => {
     await click('Pausar animações');
     await click('Retomar animações');
 
-    const c = rawContent.challenges.find((x) => x.id === DEMO_READY_CHALLENGES[0])!;
-    await harness.navigateByUrl(`/desafio/${c.id}`);
-    await click('Ver dica 1');
-    await click(`Preencher: ${c.examples.incomplete.label}`);
-    await click('4. ');
-    await click('Salvar primeira decisão');
-    await click('Enviar');
-    await click('Fazer nova tentativa');
-    await click(`Preencher: ${c.examples.complete.label}`);
-    await click('4. ');
-    await click('Salvar primeira decisão');
-    await click('Enviar');
-    expect(page().textContent).toContain(c.reward.competency);
-    await harness.navigateByUrl('/meu-trabalho');
-    for (const other of rawContent.challenges) {
-      await harness.navigateByUrl(`/desafio/${other.id}`);
+    for (const c of rawContent.challenges) {
+      await harness.navigateByUrl(`/desafio/${c.id}`);
+      for (const part of ['Solução da IA', 'Evidências', 'Pedido e cenário']) await click(part);
+      await click('Ver dica 1');
+      await click(`Preencher: ${c.examples.incomplete.label}`);
+      await click('4. ');
+      await click('Salvar primeira decisão');
+      await click('Enviar');
+      await click('Fazer nova tentativa');
+      await click(`Preencher: ${c.examples.complete.label}`);
+      await click('4. ');
+      await click('Salvar primeira decisão');
+      await click('Enviar');
+      expect(page().textContent).toContain(c.reward.competency);
     }
+    await harness.navigateByUrl('/meu-trabalho');
+    await harness.navigateByUrl('/perfil');
+    await click('Reiniciar demonstração');
+    await click('Cancelar');
+    await click('Reiniciar demonstração');
+    await click('Confirmar reinício');
+    await harness.navigateByUrl('/perfil');
 
     storage.forEach((spy) => expect(spy).not.toHaveBeenCalled());
     expect(fetchSpy).not.toHaveBeenCalled();

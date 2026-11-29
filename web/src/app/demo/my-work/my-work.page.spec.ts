@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import rawContent from '../content/demo-content.json';
-import { DEMO_READY_CHALLENGES, DemoStateService } from '../demo-state.service';
+import { DemoStateService } from '../demo-state.service';
 import { demoRoutes } from '../demo.routes';
 
 describe('MyWorkPage', () => {
@@ -29,7 +29,7 @@ describe('MyWorkPage', () => {
   };
 
   it('mostra a situação de cada desafio: sem entrega, em andamento, Ajustar e Aprovado', async () => {
-    const id = DEMO_READY_CHALLENGES[0];
+    const id = rawContent.challenges[0].id;
     const c = rawContent.challenges.find((x) => x.id === id)!;
     rawContent.challenges.forEach((x) => expect(chip(x.id)).toBe('Nenhuma entrega ainda'));
 
