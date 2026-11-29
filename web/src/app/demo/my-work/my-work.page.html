@@ -11,7 +11,7 @@
           <div class="muted">{{ challenge.role }}</div>
           <h4>{{ challenge.title }}</h4>
           <p>{{ challenge.request }}</p>
-          <span class="chip">Nenhuma entrega ainda</span>
+          <span class="chip">{{ statusLabel(challenge) }}</span>
         </div>
         <a class="btn-primary" [routerLink]="['/desafio', challenge.id]">
           Abrir desafio<span class="visually-hidden">: {{ challenge.title }}</span>

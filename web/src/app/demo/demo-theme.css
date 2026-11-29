@@ -18,6 +18,8 @@
   --warn-fg: #4a3200;
   --amber: #ffe29a;
   --on-amber: #33250a;
+  --error: #a3161c;
+  --error-bg: #fdecec;
   --focus: #a86f00; /* referência: #d18b00, escurecido para contraste 3:1 */
   color-scheme: light;
 }
@@ -49,6 +51,8 @@ a:hover {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
+[tabindex='-1']:focus-visible,
 main:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -394,4 +398,219 @@ a.chip {
 
 .login-card .btn-primary {
   margin-top: 16px;
+}
+
+/* Desafio. Textos digitados aparecem por interpolação; pre-line só preserva as quebras de linha. */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+legend,
+.field label {
+  margin-bottom: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+fieldset[aria-invalid='true'] {
+  border-left: 4px solid var(--error);
+  padding-left: 10px;
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.option input {
+  margin: 4px 0 0;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--primary);
+}
+
+.counter {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.actions,
+.toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-secondary,
+.toggle,
+.step-button {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-secondary:hover,
+.toggle:hover,
+.step-button:hover:enabled {
+  background: var(--surface);
+}
+
+.btn-secondary:disabled,
+.step-button:disabled {
+  border-color: var(--line);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.toggle[aria-pressed='true'],
+.step-button[aria-current='step'] {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.material,
+.summary,
+.step-panel,
+.result,
+.hints,
+.demo-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.material,
+.summary {
+  margin-top: 12px;
+}
+
+.material p,
+.material ol,
+.summary p,
+.summary h4,
+.step-panel > p,
+.result p,
+.result h4,
+.hints ol,
+.demo-tools p {
+  margin: 0;
+}
+
+.summary p,
+.summary h4 {
+  white-space: pre-line;
+}
+
+.step-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note,
+.new-info {
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.new-info {
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.error:empty {
+  display: none;
+}
+
+.error {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 4px solid var(--error);
+  background: var(--error-bg);
+  color: var(--error);
+  font-weight: 600;
+}
+
+.sim-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 700;
+}
+
+.reward {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.reward div {
+  flex: 1 1 200px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--chip);
+}
+
+.reward dt {
+  font-weight: 600;
+}
+
+.reward dd {
+  margin: 0;
+}
+
+/* Controles só da demonstração: borda tracejada para não se confundirem com a resposta. */
+.demo-tools {
+  border-style: dashed;
+  border-color: var(--field-line);
 }
