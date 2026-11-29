@@ -34,6 +34,9 @@ describe('Demonstração sem armazenamento nem rede', () => {
     (page().querySelector('button[type="submit"]') as HTMLElement).click();
     await harness.fixture.whenStable();
     await harness.navigateByUrl('/trilhas');
+    for (const t of rawContent.challenges) await click(t.role);
+    await click('Pausar animações');
+    await click('Retomar animações');
 
     const c = rawContent.challenges.find((x) => x.id === DEMO_READY_CHALLENGES[0])!;
     await harness.navigateByUrl(`/desafio/${c.id}`);

@@ -1,54 +1,101 @@
-<header class="page-header">
-  <h2>Trilhas</h2>
-  <p class="muted">Conheça cada papel. Na demonstração, todas as trilhas estão abertas.</p>
-  <nav aria-label="Trilhas">
-    <ul class="chip-list">
-      @for (challenge of challenges; track challenge.id) {
-        <li>
-          <a class="chip" routerLink="/trilhas" [fragment]="'trilha-' + challenge.id">{{
-            challenge.role
-          }}</a>
-        </li>
-      }
-    </ul>
-  </nav>
-</header>
-<div class="page-body">
-  @for (challenge of challenges; track challenge.id) {
-    <section
-      class="card track"
-      [id]="'trilha-' + challenge.id"
-      [attr.aria-labelledby]="'trilha-titulo-' + challenge.id"
-    >
-      <h3 [id]="'trilha-titulo-' + challenge.id">{{ challenge.role }}</h3>
-      <p class="muted">Tecnologia: {{ challenge.track.technology }}</p>
-      <h4>O que faz</h4>
-      <p>{{ challenge.track.whatItDoes }}</p>
-      <h4>Como você participa</h4>
-      <p>{{ challenge.track.howYouTakePart }}</p>
-      <h4>O que é avaliado</h4>
-      <ul>
-        @for (topic of challenge.track.topics; track topic) {
-          <li>{{ topic }}</li>
+<div class="tracks anim" [attr.data-paused]="paused()">
+  <header class="hero">
+    <span class="hero-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path
+          d="M6 20a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M18 9a2.5 2.5 0 1 0 0-5a2.5 2.5 0 1 0 0 5M8.5 17.5H12V6.5h3.5"
+        ></path>
+      </svg>
+    </span>
+    <div class="hero-text">
+      <h2>Conheça as trilhas</h2>
+      <p>Veja cada papel. Na demonstração, todas as trilhas estão abertas.</p>
+    </div>
+    <button type="button" class="btn-secondary pause" (click)="toggleAnimations()">
+      {{ paused() ? 'Retomar animações' : 'Pausar animações' }}
+    </button>
+  </header>
+
+  <div class="tracks-body">
+    <div class="track-picker">
+      <div role="group" aria-label="Trilhas" class="track-cards">
+        @for (challenge of challenges; track challenge.id) {
+          <button
+            type="button"
+            class="track-card"
+            [attr.aria-pressed]="challenge.id === selected().id"
+            aria-controls="trilha-detalhes"
+            (click)="select(challenge.id)"
+          >
+            <strong>{{ challenge.role }}</strong>
+            @if (challenge.id === selected().id) {
+              <span class="track-tag selected">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M5 12.5l4.5 4.5L19 7.5"></path>
+                </svg>
+                Selecionada
+              </span>
+            } @else {
+              <span class="track-tag">Ver detalhes</span>
+            }
+          </button>
         }
-      </ul>
-      <p class="muted">{{ challenge.track.topicsNote }}</p>
-      <h4>Seu caminho na trilha</h4>
-      <ol class="path">
-        <li class="step current">
-          <strong>{{ challenge.title }}</strong>
-          <span class="muted">Competência: {{ challenge.reward.competency }}</span>
-          <a [routerLink]="['/desafio', challenge.id]">
-            Abrir desafio<span class="visually-hidden">: {{ challenge.title }}</span>
-          </a>
-        </li>
-        @for (label of upcoming; track label) {
-          <li class="step soon">
-            <strong>{{ label }}</strong>
-            <span class="chip">Em breve</span>
-          </li>
-        }
-      </ol>
-    </section>
-  }
+      </div>
+    </div>
+
+    <!-- Recriado a cada troca de trilha, para a animação de entrada repetir. -->
+    @for (c of [selected()]; track c.id) {
+      <article
+        id="trilha-detalhes"
+        class="track-detail entra"
+        [attr.data-track]="c.id"
+        aria-labelledby="trilha-titulo"
+      >
+        <app-track-illustration [trackId]="c.id" />
+        <div>
+          <h3 id="trilha-titulo" class="track-name">{{ c.role }}</h3>
+          <div class="track-tech">
+            <span class="visually-hidden">Tecnologia: </span>{{ c.track.technology }}
+          </div>
+        </div>
+        <div class="track-columns">
+          <section aria-labelledby="trilha-papel">
+            <h4 id="trilha-papel">O que esse papel faz</h4>
+            <p class="space-after">{{ c.track.whatItDoes }}</p>
+            <h4>Como você participa</h4>
+            <p>{{ c.track.howYouTakePart }}</p>
+          </section>
+          <section aria-labelledby="trilha-avaliar">
+            <h4 id="trilha-avaliar">O que você vai avaliar</h4>
+            <p class="muted topics-note">{{ c.track.topicsNote }}</p>
+            <ul class="topics">
+              @for (topic of c.track.topics; track $index) {
+                <li class="sobe-item" [style.animation-delay.s]="0.15 + $index * 0.12">
+                  <span class="diamond" aria-hidden="true"></span><span>{{ topic }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        </div>
+        <section aria-labelledby="trilha-caminho">
+          <h4 id="trilha-caminho">Seu caminho na trilha</h4>
+          <ol class="path">
+            <li class="step current sobe-item" style="animation-delay: 0.4s">
+              <strong>{{ c.title }}</strong>
+              <span class="muted">Competência: {{ c.reward.competency }}</span>
+              <a class="step-link" [routerLink]="['/desafio', c.id]">
+                Abrir desafio<span class="visually-hidden">: {{ c.title }}</span>
+              </a>
+            </li>
+            @for (label of upcoming; track label; let i = $index) {
+              <li class="step soon sobe-item" [style.animation-delay.s]="0.65 + i * 0.25">
+                <strong>{{ label }}</strong>
+                <span class="muted">Em breve</span>
+              </li>
+            }
+          </ol>
+        </section>
+      </article>
+    }
+  </div>
 </div>

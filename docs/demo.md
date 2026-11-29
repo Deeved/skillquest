@@ -38,7 +38,8 @@ Decisões do dono do produto de 29/11/2026, registradas na T-12. A demonstraçã
 - O restante da demonstração (entrada demonstrativa, avaliação simulada e telas próprias) fica em `web/src/app/demo/`, para ser retirado de uma vez antes do piloto.
 - T-13: visual, entrada, painel e trilhas. Revisão normal.
 - T-14: cinco etapas, resultado e recompensa, primeiro no Back-end. Revisão normal.
-- T-15: outros quatro papéis, mapa de habilidades e reiniciar. Revisão normal.
+- T-16: fontes locais (Inter e Space Grotesk) e tela de trilhas conforme a referência, antes da T-15. Revisão normal.
+- T-15: outros quatro papéis, ilustrações dos desafios, mapa de habilidades e reiniciar. Revisão normal.
 
 ## Veja também
-As tarefas T-13 a T-15 ainda não existem em `tasks/` (futuras). A segurança do piloto está em [security.md](security.md).
+A T-15 ainda não existe em `tasks/` (futura). A segurança do piloto está em [security.md](security.md).
