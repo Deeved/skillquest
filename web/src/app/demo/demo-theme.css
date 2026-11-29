@@ -1,5 +1,25 @@
-/* Tema padrão da demonstração, a partir da referência visual. Só fontes do sistema. */
+/* Tema padrão da demonstração, a partir da referência visual. */
+
+/* Fontes locais (SIL OFL 1.1, licenças em public/fonts/), servidas só pela própria aplicação. */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space-grotesk.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
+  --font-text: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-title: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --bg: #ffffff;
   --surface: #f3f4f9;
   --chip: #e5e7fa;
@@ -16,6 +36,8 @@
   --nav-strong: #ffffff;
   --warn-bg: #fff3d1;
   --warn-fg: #4a3200;
+  --hero: #3438a8;
+  --on-hero: #ffffff;
   --amber: #ffe29a;
   --on-amber: #33250a;
   --error: #a3161c;
@@ -28,7 +50,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-text);
   font-size: 15px;
   line-height: 1.5;
 }
@@ -38,6 +60,12 @@ h2,
 h3,
 h4 {
   line-height: 1.25;
+}
+
+/* Títulos e marca em Space Grotesk; subtítulos seguem no texto, como na referência. */
+h1,
+h2 {
+  font-family: var(--font-title);
 }
 
 a {
@@ -238,21 +266,13 @@ main:focus-visible {
   padding: 18px 20px;
 }
 
-.card-list,
-.chip-list {
+.card-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.chip-list {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
 }
 
 .chip {
@@ -262,10 +282,6 @@ main:focus-visible {
   background: var(--chip);
   color: var(--text);
   font-weight: 600;
-}
-
-a.chip {
-  text-decoration: none;
 }
 
 .btn-primary {
@@ -308,17 +324,211 @@ a.chip {
   flex: 1 1 320px;
 }
 
-.track h3 {
-  font-size: 22px;
+/* Trilhas, conforme a referência. */
+.hero {
+  margin: 14px 24px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  border-radius: 14px;
+  background: var(--hero);
+  color: var(--on-hero);
 }
 
-.track h4 {
-  margin: 16px 0 4px;
-  font-size: 16px;
+.hero-icon {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--amber);
+  color: var(--on-amber);
 }
 
-.track p {
+.hero-icon svg,
+.track-tag svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hero-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.hero-text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.hero h2 {
   margin: 0;
+  font-size: 26px;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.hero .pause:focus-visible {
+  outline-color: var(--amber);
+}
+
+.tracks-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.track-picker {
+  flex: 1 1 250px;
+  box-sizing: border-box;
+  padding: 16px;
+  background: var(--surface);
+}
+
+.track-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.track-card {
+  min-height: 64px;
+  padding: 10px 12px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.track-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(23, 26, 58, 0.14);
+}
+
+/* Selecionada: borda mais grossa, marcação e texto, além da cor. */
+.track-card[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.track-card strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 17px;
+}
+
+.track-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.track-tag.selected {
+  color: var(--accent);
+}
+
+.track-tag svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+
+.track-detail {
+  flex: 999 1 480px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.track-art {
+  padding: 12px;
+  border-radius: 8px;
+  background: #3438a8;
+}
+
+.track-art > svg {
+  display: block;
+  width: 100%;
+  height: 230px;
+}
+
+.track-detail h3.track-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 26px;
+}
+
+.track-tech {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.track-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.track-detail h4 {
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.track-detail p {
+  margin: 0;
+}
+
+.track-detail .space-after {
+  margin-bottom: 14px;
+}
+
+.track-detail .topics-note {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topics li {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.diamond {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 7px;
+  background: #d18b00;
+  transform: rotate(45deg);
 }
 
 .path {
@@ -327,6 +537,7 @@ a.chip {
   padding: 0;
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: 14px;
 }
 
@@ -334,19 +545,322 @@ a.chip {
   flex: 1 1 150px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
+  padding-top: 10px;
   border-top: 4px solid var(--line);
-  background: var(--surface);
-  border-radius: 0 0 6px 6px;
 }
 
 .step.current {
-  border-top-color: var(--primary);
+  border-top-color: var(--accent);
 }
 
-.step .chip {
+.step-link {
+  display: inline-flex;
+  align-items: center;
   align-self: flex-start;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    margin: 12px 16px;
+  }
+
+  .track-detail {
+    padding: 20px 16px;
+  }
+}
+
+/* Animações da referência. Entrada: uma vez; ilustrações: contínuas. */
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.entra,
+.sobe-item {
+  animation: entra 0.45s ease-out both;
+}
+
+@keyframes vai {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(56px);
+    opacity: 1;
+  }
+  48%,
+  100% {
+    transform: translateX(56px);
+    opacity: 0;
+  }
+}
+
+.vai {
+  animation: vai 2.8s linear infinite;
+}
+
+@keyframes volta {
+  0%,
+  50% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  58% {
+    opacity: 1;
+  }
+  92% {
+    transform: translateX(-56px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-56px);
+    opacity: 0;
+  }
+}
+
+.volta {
+  opacity: 0;
+  animation: volta 2.8s linear infinite;
+}
+
+@keyframes pisca {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pisca {
+  animation: pisca 1.4s ease-in-out infinite;
+}
+
+@keyframes monta {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  12%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.monta {
+  animation: monta 5s ease-out infinite both;
+}
+
+@keyframes cursor {
+  0%,
+  100% {
+    transform: translate(224px, 116px);
+  }
+  45%,
+  70% {
+    transform: translate(146px, 106px);
+  }
+  58% {
+    transform: translate(146px, 109px);
+  }
+}
+
+.cursor {
+  transform: translate(224px, 116px);
+  animation: cursor 5s ease-in-out infinite;
+}
+
+@keyframes desliza {
+  0%,
+  35% {
+    transform: translateX(0);
+  }
+  50%,
+  85% {
+    transform: translateX(-56px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.desliza {
+  animation: desliza 4.5s ease-in-out infinite;
+}
+
+@keyframes toque {
+  0%,
+  26% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  33% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.toque {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: toque 4.5s infinite;
+}
+
+@keyframes lupa {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-52px, 16px);
+  }
+  50% {
+    transform: translate(-8px, 38px);
+  }
+  75% {
+    transform: translate(-48px, 56px);
+  }
+}
+
+.lupa {
+  animation: lupa 5s ease-in-out infinite;
+}
+
+@keyframes marca {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.marca {
+  animation: marca 5s infinite both;
+}
+
+@keyframes sobe {
+  0%,
+  25% {
+    transform: translateY(30px);
+  }
+  45%,
+  85% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(30px);
+  }
+}
+
+.sobe {
+  animation: sobe 4.5s ease-in-out infinite;
+}
+
+@keyframes desce {
+  0%,
+  25% {
+    transform: translateY(-30px);
+  }
+  45%,
+  85% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(-30px);
+  }
+}
+
+.desce {
+  animation: desce 4.5s ease-in-out infinite;
+}
+
+@keyframes move {
+  0%,
+  55% {
+    transform: none;
+    opacity: 1;
+  }
+  75%,
+  88% {
+    transform: translate(86px, 30px);
+    opacity: 1;
+  }
+  94% {
+    transform: translate(86px, 30px);
+    opacity: 0;
+  }
+  95% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.move {
+  animation: move 4.5s ease-in-out infinite;
+}
+
+/* "Pausar animações": as contínuas param onde estão; as de entrada não rodam. */
+[data-paused='true'] .track-art * {
+  animation-play-state: paused;
+}
+
+[data-paused='true'] .entra,
+[data-paused='true'] .sobe-item {
+  animation: none;
+}
+
+/* Movimento reduzido: nenhuma animação roda e o botão de pausa fica oculto. */
+@media (prefers-reduced-motion: reduce) {
+  .anim *,
+  .anim *::before,
+  .anim *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .anim .track-card:hover {
+    transform: none;
+  }
+
+  .anim .pause {
+    display: none;
+  }
+
+  .volta,
+  .toque {
+    opacity: 0;
+  }
 }
 
 /* Entrada. */

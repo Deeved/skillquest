@@ -79,12 +79,18 @@ export class DemoStateService {
   private readonly signedInState = signal(false);
   private readonly progressState = signal<Readonly<Record<string, DemoProgress>>>({});
   private readonly approvalsState = signal<Readonly<Record<string, DemoReward>>>({});
+  /** Trilha mostrada em /trilhas: começa na primeira do conteúdo (Back-end). */
+  private readonly selectedTrackState = signal(demoContent.challenges[0].id);
+  private readonly animationsPausedState = signal(false);
 
   readonly signedIn = this.signedInState.asReadonly();
   readonly accountName = computed(() => (this.signedIn() ? DEMO_ACCOUNT.name : ''));
   readonly challenges: readonly DemoChallenge[] = demoContent.challenges;
   /** Recompensas registradas por desafio aprovado; o perfil (T-15) lê daqui. */
   readonly approvals = this.approvalsState.asReadonly();
+  /** Seleção e pausa ficam em memória e se mantêm ao navegar e ao sair, até recarregar. */
+  readonly selectedTrack = this.selectedTrackState.asReadonly();
+  readonly animationsPaused = this.animationsPausedState.asReadonly();
 
   /** Entrada demonstrativa: aceita qualquer valor e não guarda a senha. */
   signIn(): void {
@@ -93,6 +99,15 @@ export class DemoStateService {
 
   signOut(): void {
     this.signedInState.set(false);
+  }
+
+  /** Troca a trilha mostrada; id fora do conteúdo é ignorado. */
+  selectTrack(id: string): void {
+    if (this.challenge(id)) this.selectedTrackState.set(id);
+  }
+
+  toggleAnimations(): void {
+    this.animationsPausedState.update((paused) => !paused);
   }
 
   challenge(id: string | null | undefined): DemoChallenge | undefined {

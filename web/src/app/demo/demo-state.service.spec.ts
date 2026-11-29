@@ -27,6 +27,34 @@ describe('DemoStateService', () => {
     expect(state.challenges.map((c) => c.id)).toEqual(rawContent.challenges.map((c) => c.id));
   });
 
+  it('começa na primeira trilha do conteúdo e troca só para trilhas existentes', () => {
+    const ids = rawContent.challenges.map((c) => c.id);
+    expect(state.selectedTrack()).toBe(ids[0]);
+    state.selectTrack(ids[2]);
+    expect(state.selectedTrack()).toBe(ids[2]);
+    state.selectTrack('inexistente');
+    state.selectTrack('');
+    expect(state.selectedTrack()).toBe(ids[2]);
+  });
+
+  it('mantém a trilha e a pausa depois de sair', () => {
+    const id = rawContent.challenges[4].id;
+    state.signIn();
+    state.selectTrack(id);
+    state.toggleAnimations();
+    state.signOut();
+    expect(state.selectedTrack()).toBe(id);
+    expect(state.animationsPaused()).toBe(true);
+  });
+
+  it('pausa e retoma as animações', () => {
+    expect(state.animationsPaused()).toBe(false);
+    state.toggleAnimations();
+    expect(state.animationsPaused()).toBe(true);
+    state.toggleAnimations();
+    expect(state.animationsPaused()).toBe(false);
+  });
+
   it('encontra um desafio pelo id e devolve undefined para id desconhecido', () => {
     const first = rawContent.challenges[0];
     expect(state.challenge(first.id)?.title).toBe(first.title);
