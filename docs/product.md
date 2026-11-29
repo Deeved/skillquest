@@ -28,10 +28,10 @@ A pessoa recebe um cenário de trabalho e uma solução feita por IA. Responde n
 4. **Verificar:** dizer o que precisa ser conferido antes da liberação.
 5. **Reavaliar** com uma informação nova e manter ou mudar a decisão. A primeira decisão é salva antes de a informação aparecer.
 
-QA e PO usam critérios escritos. A adaptação deles a este formato não foi discutida (pendente: veja [open-items.md](open-items.md)).
+Vale também para QA e PO (decidido em 29/11/2026): a pessoa avalia uma solução feita por IA para um problema ligado ao seu papel e responde na tela, nas cinco etapas. QA e PO continuam usando critérios escritos.
 
 ## Orientações ao participante (Decidido)
-Visíveis ao participante e iguais em todos os desafios. Os critérios de cada desafio continuam privados e precisam ser compatíveis com elas. Falta validá-las para QA e PO (pendente: veja [open-items.md](open-items.md)).
+Visíveis ao participante e iguais em todos os desafios. Os critérios de cada desafio continuam privados e precisam ser compatíveis com elas. Valem também para QA e PO, sem mudança no texto (decidido em 29/11/2026).
 
 1. **Investigar:** separar o que as evidências mostram do que não mostram.
 2. **Riscos:** ligar cada risco ao material e explicar a consequência.
