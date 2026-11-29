@@ -1232,11 +1232,6 @@ components:
       description: >-
         Material público do desafio. Não tem campo para critérios. As orientações ao participante
         são texto fixo da web, iguais em todos os desafios.
-      x-pending:
-        - text: Adaptação de QA e PO ao formato de julgamento.
-          ref: docs/open-items.md
-        - text: 'Orientações ao participante: validar para QA e PO.'
-          ref: docs/open-items.md
       properties:
         id: { type: string }
         challengeVersion:

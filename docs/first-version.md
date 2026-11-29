@@ -4,8 +4,10 @@
 A primeira versão é um marco de construção. Ela não muda o lançamento com 5 trilhas e 15 desafios.
 
 ## Primeira versão (Decidido)
-- Um único desafio, novo, no formato de julgamento.
-- O desafio é testado com 3 a 5 pessoas, em formulário ou documento, antes da construção das telas.
+- Um único desafio, novo, no formato de julgamento, na trilha Back-end.
+- Sem teste em formulário ou documento antes das telas (decidido em 29/11/2026). O teste com pessoas é feito
+  quando o piloto estiver pronto, com 3 a 5 pessoas como primeiros participantes, antes de convidar os demais
+  participantes do piloto.
 - Resposta na própria tela, sem envio de arquivo e sem execução de código.
 - Login com e-mail e senha no piloto.
 
@@ -22,7 +24,11 @@ O desafio de código planejado antes ("A API que aceita tudo") fica arquivado co
 | Competência registrada e item de avatar liberado | Editor de avatar (usa um avatar pronto) |
 | Mapa de habilidades visível só para a própria pessoa | Escolha de quem vê o mapa |
 
-O plano mantém o desafio novo na trilha Back-end.
+## Depois da primeira versão (Decidido)
+Depois que o desafio da primeira versão for testado, a ampliação será para um desafio em cada trilha do
+lançamento: Back-end (o da primeira versão), Front-end, Mobile, QA e PO. O lançamento continua com 5 trilhas
+e 3 desafios em cada uma. A ordem de construção, o que conta como desafio testado e se a ampliação
+acontece durante ou depois do piloto seguem pendentes (veja [open-items.md](open-items.md)).
 
-## Ensaio do formato (Plano)
-Observar se o desafio parece um problema real, se separa justificativa de chute, se a pessoa aprende algo que possa usar e se a avaliação do agente concorda com a de uma pessoa. A pessoa avalia sem ver antes o resultado do agente. Um grupo pequeno encontra problemas de formato, mas não comprova aprendizado.
+## Teste com pessoas (Plano)
+Observar se o desafio parece um problema real, se separa justificativa de chute, se a pessoa aprende algo que possa usar e se a avaliação do agente concorda com a de uma pessoa. A pessoa que confere avalia sem ver antes o resultado do agente. Um grupo pequeno encontra problemas de formato, mas não comprova aprendizado.

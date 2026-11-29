@@ -8,8 +8,6 @@ Não devem ser decididas nem completadas pelo agente. Se uma tarefa depender de 
 - Modelo do assistente e do agente revisor.
 - Orçamento e limite de gasto do desenvolvimento.
 - Onde ficam as instruções do agente revisor e do assistente.
-- Adaptação de QA e PO ao formato de julgamento.
-- Orientações ao participante: validar para QA e PO.
 - Preparação e conferência humana do material do desafio novo (T-10).
 - Cronograma.
 - Datas de liberação dos desafios.
@@ -22,7 +20,8 @@ Não devem ser decididas nem completadas pelo agente. Se uma tarefa depender de 
 - Nova tentativa depois de aprovado: se quem já foi aprovado pode abrir nova tentativa.
 - Nova tentativa com contestação em análise: se, com contestação de "Ajustar" em análise, a pessoa pode abrir nova tentativa.
 - Prazo para abrir contestação: se existe.
-- Participantes do piloto e do ensaio.
+- Participantes do piloto e do teste com pessoas.
+- Ampliação para um desafio por trilha: ordem de construção, o que conta como desafio testado e se acontece durante ou depois do piloto.
 - Hospedagem.
 - Políticas da empresa sobre envio de dados.
 - Dono do produto: como verá as perguntas e os relatos sem nome.
