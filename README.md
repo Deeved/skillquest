@@ -35,6 +35,8 @@ dc exec dev claude --permission-mode manual
 ```
 Na primeira vez, o Claude Code pede login. Abra o endereço no navegador do computador e cole o código no terminal.
 O login e as conversas ficam no volume `claude`.
+A memória automática do agente fica desligada (`CLAUDE_CODE_DISABLE_AUTO_MEMORY` no `compose.yaml`). Memórias
+gravadas antes continuam no volume: a variável não as apaga.
 
 Recriar o `dev` (por exemplo, depois de `dc build dev && dc up -d dev`) encerra a sessão. Para retomar a última conversa:
 ```sh

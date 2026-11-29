@@ -36,6 +36,7 @@ services:
       NO_PROXY: localhost,127.0.0.1,db,gateway
       CLAUDE_CONFIG_DIR: /home/dev/.claude
       CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1"
+      CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1"   # agente sem memória automática
       DISABLE_AUTOUPDATER: "1"
       ENABLE_CLAUDEAI_MCP_SERVERS: "false"
     volumes:
