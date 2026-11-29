@@ -7,7 +7,7 @@ import {
   checkRoutes,
   readDocs,
 } from './check.mjs';
-import { base, expectClean, expectProblem } from './helpers.mjs';
+import { base, expectClean, expectProblem, real } from './helpers.mjs';
 
 const ptr = (path, method) => `/paths/${path.replace(/\//g, '~1')}/${method}`;
 const CHALLENGE = '/api/challenges/{challengeId}';
@@ -181,4 +181,16 @@ test('result que não aponta para FinalResult falha com final_result_enum', () =
 
 test('lista de operações obrigatórias detecta rota ausente', () => {
   expectProblem(checkRequiredOperations(base()), 'route_missing', 'askAssistant');
+});
+
+test('contrato real sem /api/health falha com route_missing getHealth', () => {
+  const d = real();
+  delete d.paths['/api/health'];
+  expectProblem(checkRequiredOperations(d), 'route_missing', 'getHealth');
+});
+
+test('getHealth com x-used-by diferente de "Sem sessão" falha com route_used_by', () => {
+  const d = real();
+  d.paths['/api/health'].get['x-used-by'] = ['Participante'];
+  expectProblem(checkRequiredOperations(d), 'route_used_by', ptr('/api/health', 'get'));
 });

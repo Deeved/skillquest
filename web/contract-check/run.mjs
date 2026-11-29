@@ -20,7 +20,7 @@ const SUPPORT = ['check.mjs', 'helpers.mjs', 'fixtures/base.yaml', 'vendor/oas-3
 const SUITES = [
   ['structure.test.mjs', 41],
   ['participant.test.mjs', 35],
-  ['rules.test.mjs', 25],
+  ['rules.test.mjs', 27],
   ['contract.test.mjs', 26],
   ['hardening.test.mjs', 21],
   ['supervision.test.mjs', 130],
