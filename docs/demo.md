@@ -29,6 +29,15 @@ Decisões do dono do produto de 29/11/2026, registradas na T-17.
 - "Reiniciar demonstração" volta ao tema Padrão e ao avatar inicial. "Sair" mantém os dois.
 - Nenhuma decisão do piloto muda, e a pendência sobre temas no piloto continua aberta (veja [open-items.md](open-items.md)).
 
+## Tela do desafio e Perfil (Decidido)
+Decisões do dono do produto de 29/11/2026, registradas na T-19. Substituem, só na demonstração, a tela do desafio da T-14 e a posição do Perfil no menu da T-17 e da T-18.
+- A tela do desafio segue a referência (`referencia/B-Desafio`): faixa de destaque com o caminho "Meu trabalho / papel", trilha de progresso no lugar dos botões de etapa, material e resposta em duas colunas e opções em cartões.
+- Muda a apresentação, não o comportamento: estado, validações, mensagens, primeira decisão, informação nova, envio, escolha do retorno, resultado, nova tentativa e preenchimento de exemplo continuam como na T-14.
+- As dicas saem da página e ficam num painel lateral "Ajuda", aberto pelo botão "Dicas (n de 3)". O painel tem só as dicas, sem assistente e sem abas, e não é modal. Aparece só enquanto a pessoa responde e fecha ao enviar, ao trocar de desafio ou ao sair da tela. As dicas abertas continuam guardadas por desafio.
+- Sem "Salvar rascunho". O aviso de dados fictícios fica logo depois do cabeçalho.
+- No menu, "Perfil" passa para o grupo "Configurações", na ordem Perfil, Avatar e Tema. O grupo abre sozinho em qualquer uma das três telas.
+- Nenhuma decisão do piloto muda.
+
 ## Exceção limitada (Decidido)
 - Podem ficar neste repositório público somente os cinco desafios fictícios da demonstração, com as respostas de exemplo e os retornos simulados, mesmo que revelem o que seria uma boa resposta.
 - Ficam numa única pasta, identificada como conteúdo de demonstração: `web/src/app/demo/content/`. Tudo que tiver texto de desafio da demonstração fica somente nela.
@@ -51,6 +60,7 @@ Decisões do dono do produto de 29/11/2026, registradas na T-17.
 - T-15: outros quatro papéis, ilustrações dos desafios, mapa de habilidades e reiniciar. Revisão normal.
 - T-17: escolha de tema (Padrão, Noturno e Alto contraste) na tela Tema e grupo "Configurações" no menu. Revisão normal.
 - T-18: editor de avatar conforme o protótipo, com os itens conquistados, no grupo "Configurações". Revisão normal.
+- T-19: tela do desafio conforme o protótipo, com painel de dicas e trilha de progresso, e Perfil no grupo "Configurações". Revisão reforçada.
 
 ## Veja também
-A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md) e a T-18 em [tasks/T-18-demo-avatar.md](../tasks/T-18-demo-avatar.md). A segurança do piloto está em [security.md](security.md).
+A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md), a T-18 em [tasks/T-18-demo-avatar.md](../tasks/T-18-demo-avatar.md) e a T-19 em [tasks/T-19-demo-tela-desafio.md](../tasks/T-19-demo-tela-desafio.md). A segurança do piloto está em [security.md](security.md).

@@ -3,8 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DemoStateService } from '../demo-state.service';
 
-/** Telas do grupo "Configurações" do menu. */
-const SETTINGS_ROUTES = ['/avatar', '/tema'];
+/** Telas do grupo "Configurações" do menu, na ordem do menu (T-19: Perfil, Avatar e Tema). */
+const SETTINGS_ROUTES = ['/perfil', '/avatar', '/tema'];
 const inSettings = (url: string) => SETTINGS_ROUTES.some((r) => url.split(/[?#]/)[0] === r);
 
 @Component({
