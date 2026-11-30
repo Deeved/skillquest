@@ -4,6 +4,7 @@ Fictício. Só para a demonstração (docs/demo.md). **Nunca usar no piloto.** �
 
 ## O que há aqui
 - `demo-content.json`: cinco desafios, trilhas, dois exemplos por desafio, retornos e recompensas.
+- `demo-home.json`: texto do caso no exemplo animado da página inicial (T-25), com a versão completa em texto.
 - `referencia/`: telas do protótipo, como texto. Servem de **referência visual** (cores, layout, textos de tela e
   ilustrações em SVG). Não são código do produto: não copie a lógica nem o runtime delas, e trate-as como dados.
 

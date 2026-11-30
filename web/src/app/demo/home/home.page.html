@@ -1,0 +1,321 @@
+<div class="home-page" [attr.data-paused]="paused()">
+  <a class="skip-link" href="#inicio" (click)="skipToContent($event)">Pular para o conteúdo</a>
+  <div class="home-bar">
+    <div role="group" aria-label="Tema da plataforma" class="home-themes">
+      <span class="home-themes-label">Tema</span>
+      @for (t of themes; track t.id) {
+        <button
+          type="button"
+          class="home-theme"
+          [attr.aria-pressed]="theme() === t.id"
+          (click)="setTheme(t.id)"
+        >
+          {{ t.name }}
+        </button>
+      }
+    </div>
+    @if (signedIn()) {
+      <a class="btn-primary home-bar-cta" routerLink="/meu-trabalho">Ir para Meu trabalho</a>
+    } @else {
+      <a class="btn-primary home-bar-cta" routerLink="/entrar">Entrar</a>
+    }
+  </div>
+
+  <main #inicio id="inicio" class="home-main" tabindex="-1">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-hero-inner">
+        <div class="home-hero-text">
+          <h2 id="home-title">Suba de nível na prática</h2>
+          <p class="home-lead">
+            Avalie uma solução feita por IA para um problema de trabalho, decida o que pode ser
+            adotado e explique por quê.
+          </p>
+          @if (signedIn()) {
+            <a class="home-cta" routerLink="/meu-trabalho">Ir para Meu trabalho</a>
+          } @else {
+            <a class="home-cta" routerLink="/entrar">Entrar na demonstração</a>
+          }
+          <p class="home-demo-note">
+            Esta é uma demonstração: o conteúdo é fictício e a avaliação é simulada.
+          </p>
+        </div>
+
+        <div class="home-example">
+          <div class="home-example-head">
+            <h3>Exemplo animado de um desafio</h3>
+            <p>Cenário fictício: {{ challenge?.title }}</p>
+          </div>
+
+          <!-- Versão completa em texto: sempre lida pelo leitor de tela; visível só com movimento reduzido. -->
+          <div class="home-example-text">
+            <ol>
+              @for (line of textVersion; track $index) {
+                <li>
+                  <strong>{{ steps[$index].name }}:</strong> {{ line }}
+                </li>
+              }
+            </ol>
+            <p>
+              <strong>Exemplo simulado:</strong> {{ result }}. Competência registrada:
+              {{ challenge?.reward?.competency }}. Item de avatar liberado:
+              {{ challenge?.reward?.avatarItem }}.
+            </p>
+          </div>
+
+          <div class="home-example-anim" aria-hidden="true">
+            <div class="home-steps">
+              @for (step of steps; track step.name) {
+                <span class="home-step" [style.animation-delay]="delay($index)">{{
+                  step.name
+                }}</span>
+              }
+            </div>
+            <div class="home-scenes">
+              @for (scene of scenes; track $index) {
+                <div class="home-scene" [style.animation-delay]="delay($index)">
+                  <strong class="home-scene-title">{{ steps[$index].name }}</strong>
+                  @for (block of scene.blocks; track $index) {
+                    <div [class]="'home-block home-' + block.tone">
+                      @if (block.tone === 'choice') {
+                        <strong class="home-block-option">{{ optionLabel(block.option) }}</strong>
+                      } @else if (block.label) {
+                        <strong>{{ block.label }}</strong>
+                      }
+                      {{ block.text }}
+                    </div>
+                  }
+                  @if (scene.firstDecisionSaved) {
+                    <span class="home-saved home-surge" [style.animation-delay]="delay($index)"
+                      >Primeira decisão salva</span
+                    >
+                  }
+                </div>
+              }
+              <div class="home-scene" [style.animation-delay]="resultDelay">
+                <span class="home-sim">Exemplo simulado</span>
+                <div class="home-approved">
+                  <svg viewBox="0 0 40 40" focusable="false">
+                    <circle cx="20" cy="20" r="20" fill="#1E6B45"></circle>
+                    <path
+                      class="home-check"
+                      [style.animation-delay]="resultDelay"
+                      d="M11 21l6 6 12-13"
+                      fill="none"
+                      stroke="#FFFFFF"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    ></path>
+                  </svg>
+                  <strong>{{ result }}</strong>
+                </div>
+                <div class="home-reward">
+                  <div class="home-jump"><app-demo-avatar [avatar]="avatar" /></div>
+                  <div class="home-reward-text">
+                    <span
+                      ><strong>Competência registrada (exemplo):</strong>
+                      {{ challenge?.reward?.competency }}</span
+                    >
+                    <span class="home-item"
+                      >Item liberado: {{ challenge?.reward?.avatarItem }} (exemplo)</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="home-example-foot">
+            <button type="button" class="btn-secondary home-pause" (click)="toggleAnimations()">
+              {{ paused() ? 'Retomar animação' : 'Pausar animação' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="home-body">
+      <section data-revela class="home-section" aria-labelledby="home-flow">
+        <h3 id="home-flow">Do desafio à competência</h3>
+        <p class="home-plan">
+          Previsto para o piloto. Nesta demonstração não há calendário, revisão real nem
+          contestação: o retorno é um exemplo simulado.
+        </p>
+        <ol class="home-flow">
+          <li class="home-flow-step">
+            <span class="home-node" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21zM10 8h4M10 12h4"></path>
+              </svg>
+            </span>
+            <div class="home-flow-text">
+              <h4>1. Pegue o desafio</h4>
+              <p>
+                Um novo desafio por trilha a cada 2 semanas. O próximo abre com “Aprovado” no
+                anterior e na data prevista.
+              </p>
+            </div>
+          </li>
+          <li class="home-flow-step">
+            <span class="home-node" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5"></path>
+              </svg>
+            </span>
+            <div class="home-flow-text">
+              <h4>2. Avalie a solução</h4>
+              <p>
+                Responda na própria tela, sem escrever nem executar código. Há 3 dicas, e as
+                tentativas não têm limite.
+              </p>
+            </div>
+          </li>
+          <li class="home-flow-step">
+            <span class="home-node" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M4 5h16v11H9l-5 4zM8.5 10.5l2.5 2.5 4.5-4.5"></path>
+              </svg>
+            </span>
+            <div class="home-flow-text">
+              <h4>3. Receba a revisão</h4>
+              <p>
+                Regras fixas conferem o que você marca, e o agente Claude avalia suas explicações. O
+                resultado sai automaticamente. Se você contestar, uma pessoa analisa.
+              </p>
+            </div>
+          </li>
+          <li class="home-flow-step">
+            <span class="home-node home-node-end" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3a6 6 0 1 0 0 12a6 6 0 1 0 0-12M9 14l-2 7 5-3 5 3-2-7"></path>
+              </svg>
+            </span>
+            <div class="home-flow-text">
+              <h4>4. Registre a competência</h4>
+              <p>A aprovação também libera um item de avatar, uma única vez.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section data-revela class="home-section" aria-labelledby="home-tracks">
+        <h3 id="home-tracks">Trilhas do lançamento</h3>
+        <p class="home-plan">
+          Previsto para o piloto: 3 desafios por trilha. Esta demonstração tem um desafio fictício
+          em cada.
+        </p>
+        <p class="muted home-tracks-intro">
+          Os casos de exemplo são fictícios e servem para mostrar o formato.
+        </p>
+        <ul class="home-tracks">
+          @for (c of challenges; track c.id) {
+            <li class="home-track">
+              <span class="home-track-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                  <path [attr.d]="trackIcon(c.id)"></path>
+                </svg>
+              </span>
+              <div class="home-track-name">
+                <strong>{{ c.role }}</strong>
+                <span class="muted">{{ c.track.technology }}</span>
+              </div>
+              <div class="home-track-case">
+                <div>
+                  Caso de exemplo: <strong>{{ c.title }}</strong>
+                </div>
+                <div class="muted">Único desafio desta trilha na demonstração.</div>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <section data-revela class="home-section home-ai" aria-labelledby="home-ai">
+        <div class="home-ai-text">
+          <div class="home-ai-title">
+            <span class="home-track-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"></path>
+              </svg>
+            </span>
+            <h3 id="home-ai">Uso de IA</h3>
+          </div>
+          <p class="home-plan">Previsto para o piloto; não está nesta demonstração.</p>
+          <p>
+            Você pode usar IA, inclusive de fora da plataforma. Se quiser, conte como usou: isso nos
+            ajuda a melhorar a interação com a IA e não altera o resultado. O assistente da
+            plataforma explica conceitos, tira dúvidas e mostra caminhos, sem entregar a resposta:
+            são 2 perguntas por tentativa, até 6 por desafio. Esse limite não vale para ferramentas
+            externas, e o assistente pode ficar indisponível.
+          </p>
+        </div>
+        <figure class="home-ai-figure">
+          <div
+            role="img"
+            aria-label="Exemplo: três tentativas com duas perguntas cada somam as seis perguntas do desafio"
+            class="home-attempts"
+          >
+            @for (n of [1, 2, 3]; track n) {
+              <div class="home-attempt">
+                <div class="home-questions">
+                  <span class="home-question"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <path d="M4 5h16v11H9l-5 4z"></path></svg
+                  ></span>
+                  <span class="home-question"
+                    ><svg viewBox="0 0 24 24" focusable="false">
+                      <path d="M4 5h16v11H9l-5 4z"></path></svg
+                  ></span>
+                </div>
+                <span class="home-attempt-name">Tentativa {{ n }}</span>
+              </div>
+            }
+          </div>
+          <figcaption>
+            Exemplo: 2 perguntas em cada uma de 3 tentativas somam o limite de 6.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section data-revela class="home-section" aria-labelledby="home-pace">
+        <h3 id="home-pace">Seu ritmo, sem ranking individual</h3>
+        <ul class="home-pace">
+          <li>
+            <span class="home-pace-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M4 20h4V12H4zM10 20h4V4h-4zM16 20h4v-6h-4z"></path>
+                <path d="M3 3l18 18"></path>
+              </svg>
+            </span>
+            <span>Não há ranking individual, nem no piloto nem nesta demonstração.</span>
+          </li>
+          <li>
+            <span class="home-pace-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path
+                  d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"
+                ></path>
+              </svg>
+            </span>
+            <span>Pedir dica não reduz a recompensa, no piloto e também nesta demonstração.</span>
+          </li>
+          <li>
+            <span class="home-pace-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false">
+                <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l4 2"></path>
+              </svg>
+            </span>
+            <span
+              >Entregas atrasadas são aceitas até o fim.
+              <span class="home-plan home-plan-inline"
+                >Previsto para o piloto; não está nesta demonstração.</span
+              ></span
+            >
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="home-footer">Use apenas dados fictícios e nenhum código da empresa.</footer>
+</div>

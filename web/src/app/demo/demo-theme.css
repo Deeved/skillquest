@@ -2734,3 +2734,877 @@ fieldset[aria-invalid='true'] {
     border-bottom: 2px solid var(--nav-strong);
   }
 }
+
+/* Entrada: link de volta à página inicial (T-25). */
+.login-back {
+  margin: 16px 0 0;
+}
+
+/*
+ * Página inicial pública (T-25), conforme referencia/B-Entrada. Tudo fica dentro de .home-page,
+ * com classes home-*, para não mudar as outras telas. O conteúdo das seções aparece sempre: as
+ * animações de entrada só mexem em posição e escala, nunca na opacidade.
+ */
+.home-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.home-themes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.home-themes-label {
+  padding: 0 4px;
+  font-weight: 600;
+}
+
+.home-theme {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.home-theme:hover {
+  background: var(--tint);
+}
+
+.home-theme[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.home-theme[aria-pressed='true']::before {
+  content: '✓ ';
+}
+
+.home-main:focus-visible {
+  outline-offset: -3px;
+}
+
+.home-hero {
+  background: var(--nav);
+  color: var(--nav-strong);
+}
+
+.home-hero-inner,
+.home-body {
+  max-width: 1180px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.home-hero-inner {
+  padding: 56px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  align-items: center;
+}
+
+.home-hero-text {
+  flex: 1 1 min(100%, 380px);
+  min-width: 0;
+}
+
+.home-hero h2 {
+  margin: 0 0 16px;
+  font-size: clamp(32px, 8vw, 48px);
+  line-height: 1.1;
+}
+
+.home-lead {
+  margin: 0 0 24px;
+  max-width: 480px;
+  font-size: 18px;
+  color: var(--nav-text);
+}
+
+.home-cta {
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--on-amber);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-cta:hover {
+  color: var(--on-amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.home-hero a:focus-visible {
+  outline-color: var(--amber);
+}
+
+.home-demo-note {
+  margin: 16px 0 0;
+  color: var(--nav-text);
+}
+
+/* Exemplo animado. */
+.home-example {
+  position: relative;
+  flex: 1 1 min(100%, 440px);
+  min-width: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.home-example-head {
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.home-example-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.home-example-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Versão em texto: só para leitura de tela enquanto a animação roda. */
+.home-example-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.home-example-text ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-example-text p {
+  margin: 12px 0 0;
+}
+
+.home-example-anim {
+  padding: 16px;
+}
+
+.home-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.home-step {
+  flex: 1 1 76px;
+  padding-top: 6px;
+  border-top: 4px solid var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.65;
+  animation: home-step 30s infinite;
+}
+
+.home-scenes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 230px;
+  align-items: start;
+}
+
+.home-scene {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* Fundo opaco e altura igual: na troca, a cena de cima cobre a de baixo por inteiro. */
+  align-self: stretch;
+  background: var(--bg);
+  /* Sem preenchimento: durante o atraso vale a opacidade 0 daqui, e não o primeiro quadro. */
+  opacity: 0;
+  animation: home-scene 30s infinite;
+}
+
+.home-scene-title,
+.home-approved strong {
+  font-size: 17px;
+}
+
+.home-block {
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+
+.home-plain {
+  background: var(--surface);
+}
+
+.home-warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.home-choice {
+  border-radius: 0;
+  border-left: 4px solid var(--accent);
+  background: var(--tint);
+}
+
+.home-block-option {
+  display: block;
+}
+
+.home-saved {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.home-surge {
+  animation: home-surge 30s infinite both;
+}
+
+.home-sim {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: var(--chip);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.home-approved {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ok);
+}
+
+.home-approved svg {
+  width: 40px;
+  height: 40px;
+  flex: none;
+}
+
+.home-check {
+  stroke-dasharray: 60;
+  animation: home-check 30s infinite both;
+}
+
+.home-reward {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.home-jump {
+  animation: home-jump 1.2s ease-in-out infinite;
+}
+
+.home-jump .avatar-drawing {
+  width: 104px;
+}
+
+.home-reward-text {
+  flex: 1 1 180px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.home-example-foot {
+  padding: 0 16px 16px;
+}
+
+/*
+ * Troca de cena sem transição de opacidade: a cena fica totalmente opaca durante o seu intervalo
+ * (um sexto do ciclo) e some de uma vez, com step-start. Ela some em 16.667%, um instante depois
+ * de a seguinte começar (1/6 = 16.6666…%), então nunca há vão em branco; nesse instante, a
+ * seguinte, que vem depois no DOM e tem fundo opaco, cobre a anterior. Pausada em qualquer
+ * instante, aparece uma única cena, legível. Só a entrada tem um pequeno movimento.
+ */
+@keyframes home-scene {
+  0% {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  1.6% {
+    opacity: 1;
+    transform: none;
+  }
+  16.667% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: step-start;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+@keyframes home-step {
+  0%,
+  16.6% {
+    opacity: 1;
+  }
+  16.7%,
+  100% {
+    opacity: 0.65;
+  }
+}
+
+/* "Primeira decisão salva": oculta e depois inteira, sem meio-termo de opacidade (step-end). */
+@keyframes home-surge {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    animation-timing-function: step-end;
+  }
+  4% {
+    opacity: 1;
+    transform: translateY(8px);
+  }
+  6%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes home-check {
+  0%,
+  2% {
+    stroke-dashoffset: 60;
+  }
+  7%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes home-jump {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/*
+ * Pausado: a cena atual congela com o mesmo visual (cenas, etapas, marca, "Primeira decisão salva"
+ * e avatar), e "Retomar animação" continua do mesmo ponto. Aberta já pausada, fica na primeira cena.
+ * A versão em texto continua só para a leitura de tela.
+ */
+.home-page[data-paused='true'] .home-example-anim * {
+  animation-play-state: paused;
+}
+
+.home-page[data-paused='true'] [data-revela] *,
+.home-page[data-paused='true'] [data-revela] *::after {
+  animation: none;
+}
+
+/* Seções. */
+.home-body {
+  padding: 48px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.home-section h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-title);
+  font-size: clamp(22px, 5vw, 28px);
+}
+
+.home-plan {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 4px solid var(--warn);
+  border-radius: 6px;
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+  font-weight: 600;
+}
+
+.home-plan-inline {
+  display: block;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+}
+
+.home-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.home-flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-flow-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  left: 68px;
+  right: -16px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.home-node {
+  width: 60px;
+  height: 60px;
+  box-sizing: border-box;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+
+.home-node-end {
+  border-color: var(--marker);
+  border-radius: 16px;
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.home-flow-step:hover .home-node {
+  transform: translateY(-4px);
+}
+
+/* Ícones de traço; o avatar e a marca do resultado têm cores próprias e ficam de fora. */
+.home-node path,
+.home-track-icon path,
+.home-pace-icon path,
+.home-question path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.home-node svg {
+  width: 28px;
+  height: 28px;
+}
+
+.home-flow-text h4 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+
+.home-flow-text p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.home-tracks-intro {
+  margin: 0 0 12px;
+}
+
+.home-tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.home-track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.home-track-icon,
+.home-pace-icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 12px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-track-icon svg,
+.home-pace-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.home-track-name {
+  flex: 0 1 220px;
+  min-width: min(100%, 150px);
+}
+
+.home-track-name strong {
+  display: block;
+  font-family: var(--font-title);
+  font-size: 19px;
+}
+
+.home-track-case {
+  flex: 1 1 min(100%, 260px);
+  min-width: 0;
+}
+
+.home-ai {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 32px;
+  padding: 20px;
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.home-ai-text {
+  flex: 1 1 min(100%, 380px);
+  min-width: 0;
+}
+
+.home-ai-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+
+.home-section .home-ai-title h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.home-ai-text > p:last-child {
+  margin: 0;
+}
+
+.home-ai-figure {
+  flex: 1 1 min(100%, 320px);
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.home-attempts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-attempt {
+  flex: 1 1 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 1px dashed var(--field-line);
+  border-radius: 10px;
+}
+
+.home-questions {
+  display: flex;
+  gap: 6px;
+}
+
+.home-question {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px 12px 12px 3px;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-question svg {
+  width: 20px;
+  height: 20px;
+}
+
+.home-attempt-name {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.home-ai-figure figcaption {
+  margin-top: 10px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.home-pace {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.home-pace li {
+  flex: 1 1 min(100%, 280px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.home-pace-icon {
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--on-amber);
+}
+
+.home-footer {
+  padding: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .home-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+
+  .home-flow-step {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .home-node {
+    flex: none;
+  }
+
+  .home-flow-step:not(:last-child)::after {
+    top: 68px;
+    bottom: -20px;
+    left: 28px;
+    right: auto;
+    width: 4px;
+    height: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-hero-inner {
+    padding: 32px 16px;
+  }
+
+  .home-body {
+    padding: 32px 16px;
+  }
+
+  .home-ai {
+    padding: 16px;
+  }
+}
+
+/* Entrada das seções: uma vez, ao aparecer (data-viu), até data-fim. Só posição e escala. */
+.home-page [data-viu]:not([data-fim]) .home-node,
+.home-page [data-viu]:not([data-fim]) .home-question,
+.home-page [data-viu]:not([data-fim]) .home-track-icon,
+.home-page [data-viu]:not([data-fim]) .home-pace-icon {
+  animation: home-pop 0.45s ease-out both;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-flow-text,
+.home-page [data-viu]:not([data-fim]) .home-track {
+  animation: home-rise 0.45s ease-out both;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-node-end {
+  animation:
+    home-pop 0.45s ease-out both,
+    home-glow 0.9s ease-in-out 2;
+}
+
+.home-page [data-viu]:not([data-fim]) :is(li, .home-attempt):nth-child(2) > * {
+  animation-delay: 0.4s;
+}
+
+.home-page [data-viu]:not([data-fim]) :is(li, .home-attempt):nth-child(3) > * {
+  animation-delay: 0.8s;
+}
+
+.home-page [data-viu]:not([data-fim]) :is(li, .home-attempt):nth-child(4) > * {
+  animation-delay: 1.2s;
+}
+
+.home-page [data-viu]:not([data-fim]) li:nth-child(4) > .home-node-end {
+  animation-delay: 1.2s, 1.65s;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-track:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-track:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-track:nth-child(4) {
+  animation-delay: 0.54s;
+}
+
+.home-page [data-viu]:not([data-fim]) .home-track:nth-child(5) {
+  animation-delay: 0.72s;
+}
+
+@keyframes home-pop {
+  0% {
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes home-rise {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes home-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: 0 0 0 11px var(--marker);
+  }
+}
+
+/* Movimento reduzido: nada se move, o exemplo aparece completo em texto e o botão de pausa some. */
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .home-page .home-flow-step:hover .home-node {
+    transform: none;
+  }
+
+  .home-example-anim,
+  .home-pause {
+    display: none;
+  }
+
+  .home-example-text {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: 16px;
+  }
+}
+
+/* Alto contraste na página inicial: bordas brancas entre áreas pretas e estados sublinhados. */
+:root[data-theme='high-contrast'] .home-bar,
+:root[data-theme='high-contrast'] .home-hero {
+  border-bottom: 2px solid var(--nav-strong);
+}
+
+:root[data-theme='high-contrast'] .home-example,
+:root[data-theme='high-contrast'] .home-ai,
+:root[data-theme='high-contrast'] .home-ai-figure {
+  border: 2px solid var(--text);
+}
+
+:root[data-theme='high-contrast'] .home-theme:hover,
+:root[data-theme='high-contrast'] .home-cta:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme='high-contrast'] .home-theme[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 3px var(--bg);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+:root[data-theme='high-contrast'] .home-hero a:focus-visible {
+  outline-color: var(--focus);
+}

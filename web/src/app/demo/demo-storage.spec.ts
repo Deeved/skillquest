@@ -87,4 +87,46 @@ describe('Demonstração sem armazenamento nem rede', () => {
     expect(xhrOpen).not.toHaveBeenCalled();
     expect(document.cookie).toBe(cookie);
   });
+
+  it('não grava no navegador nem faz pedido de rede na página inicial (temas, pausa, entrada e volta)', async () => {
+    const storage = (['setItem', 'getItem', 'removeItem', 'clear'] as const).map((m) =>
+      vi.spyOn(Storage.prototype, m),
+    );
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+    const xhrOpen = vi.spyOn(XMLHttpRequest.prototype, 'open');
+    const cookie = document.cookie;
+
+    TestBed.configureTestingModule({ providers: [provideRouter(demoRoutes)] });
+    const harness = await RouterTestingHarness.create('/');
+    const page = () => harness.routeNativeElement!;
+    const find = (selector: string, label: string) => {
+      const el = Array.from(page().querySelectorAll<HTMLElement>(selector)).find(
+        (x) => x.textContent?.trim() === label,
+      );
+      if (!el) throw new Error(`Não encontrado: ${label}`);
+      return el;
+    };
+    const click = async (selector: string, label: string) => {
+      find(selector, label).click();
+      await harness.fixture.whenStable();
+    };
+    for (const t of ['Noturno', 'Alto contraste', 'Padrão']) await click('button', t);
+    await click('button', 'Pausar animação');
+    await click('button', 'Retomar animação');
+    await click('a', 'Pular para o conteúdo');
+    await click('a', 'Entrar na demonstração');
+    await click('a', 'Voltar à página inicial');
+    await click('a', 'Entrar');
+    (page().querySelector('button[type="submit"]') as HTMLElement).click();
+    await harness.fixture.whenStable();
+    await harness.navigateByUrl('/');
+    await click('a', 'Ir para Meu trabalho');
+    expect(TestBed.inject(DemoStateService).signedIn()).toBe(true);
+
+    storage.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(xhrOpen).not.toHaveBeenCalled();
+    expect(document.cookie).toBe(cookie);
+  });
 });

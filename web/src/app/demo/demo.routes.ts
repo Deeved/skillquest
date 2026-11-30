@@ -3,6 +3,7 @@ import { CanActivateFn, Router, Routes } from '@angular/router';
 import { AvatarPage } from './avatar/avatar.page';
 import { ChallengePage } from './challenge/challenge.page';
 import { DemoStateService } from './demo-state.service';
+import { HomePage } from './home/home.page';
 import { DemoLayout } from './layout/demo-layout';
 import { LoginPage } from './login/login.page';
 import { MyWorkPage } from './my-work/my-work.page';
@@ -14,13 +15,19 @@ export const demoAuthGuard: CanActivateFn = () =>
   inject(DemoStateService).signedIn() || inject(Router).createUrlTree(['/entrar']);
 
 export const demoRoutes: Routes = [
+  // Página inicial pública (T-25). Vem antes do grupo protegido, que não tem mais filho vazio.
+  {
+    path: '',
+    pathMatch: 'full',
+    component: HomePage,
+    title: 'Página inicial · SkillQuest (demonstração)',
+  },
   { path: 'entrar', component: LoginPage, title: 'Entrar · SkillQuest (demonstração)' },
   {
     path: '',
     component: DemoLayout,
     canActivate: [demoAuthGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'meu-trabalho' },
       {
         path: 'meu-trabalho',
         component: MyWorkPage,
