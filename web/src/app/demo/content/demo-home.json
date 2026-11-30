@@ -1,0 +1,72 @@
+{
+  "notice": "Conteúdo fictício, só para a página inicial da demonstração. Nunca usar no piloto.",
+  "challengeId": "back",
+  "scenes": [
+    {
+      "blocks": [
+        {
+          "tone": "plain",
+          "label": "Pedido:",
+          "text": "a API não pode criar dois pedidos para a mesma compra."
+        },
+        {
+          "tone": "plain",
+          "label": "Solução da IA:",
+          "text": "antes de gravar, procurar um pedido igual dos últimos 60 segundos."
+        },
+        {
+          "tone": "plain",
+          "label": "Evidências:",
+          "text": "o teste, uma requisição por vez, passou. Num caso real, duas chegaram quase juntas."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "tone": "warn",
+          "text": "Duas requisições ao mesmo tempo podem não achar nada e gravar dois pedidos, com cobrança em dobro."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "tone": "choice",
+          "option": "adopt_with_changes",
+          "text": "Continuar devolvendo o pedido existente, com um identificador da compra único no banco."
+        }
+      ],
+      "firstDecisionSaved": true
+    },
+    {
+      "blocks": [
+        {
+          "tone": "plain",
+          "text": "Enviar a mesma compra duas vezes ao mesmo tempo e conferir se só um pedido é criado."
+        }
+      ]
+    },
+    {
+      "blocks": [
+        {
+          "tone": "warn",
+          "label": "Informação nova:",
+          "text": "um parceiro reenvia o pedido sem confirmação, às vezes horas depois."
+        },
+        {
+          "tone": "choice",
+          "option": "keep",
+          "text": "O identificador reconhece o reenvio mesmo depois de uma janela curta."
+        }
+      ]
+    }
+  ],
+  "text": [
+    "a IA sugeriu procurar um pedido igual dos últimos 60 segundos antes de gravar. O teste, uma requisição por vez, passou, mas num caso real duas chegaram quase juntas.",
+    "duas requisições ao mesmo tempo podem gravar dois pedidos e gerar cobrança em dobro.",
+    "adotar com mudanças, com um identificador da compra único no banco. A primeira decisão é salva.",
+    "enviar a mesma compra duas vezes ao mesmo tempo e conferir se só um pedido é criado.",
+    "um parceiro reenvia pedidos até horas depois. A decisão é mantida, porque o identificador reconhece o reenvio mesmo depois de uma janela curta."
+  ]
+}

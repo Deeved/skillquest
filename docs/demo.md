@@ -38,6 +38,17 @@ Decisões do dono do produto de 29/11/2026, registradas na T-19. Substituem, só
 - No menu, "Perfil" passa para o grupo "Configurações", na ordem Perfil, Avatar e Tema. O grupo abre sozinho em qualquer uma das três telas.
 - Nenhuma decisão do piloto muda.
 
+## Página inicial (Decidido)
+Decisões do dono do produto de 29/11/2026, registradas na T-25. Só valem para a demonstração.
+- "/" é a página inicial, pública, conforme a referência (`referencia/B-Entrada`). As outras telas continuam exigindo a entrada demonstrativa e mandam para `/entrar`. Endereço desconhecido vai para "/". "Sair" continua levando a `/entrar`, e a entrada tem o link "Voltar à página inicial".
+- O topo continua com a barra global e o selo "Demonstração". Abaixo dela, a página tem o seletor dos três temas e o botão "Entrar". No destaque, o botão é "Entrar na demonstração". Para quem já entrou, os dois viram "Ir para Meu trabalho".
+- A página informa que o conteúdo é fictício e que a avaliação é simulada. O título principal continua sendo o da barra global; o destaque é `h2`, as seções `h3` e os passos `h4`.
+- O que é só do piloto aparece como plano, com aviso em texto junto do título de "Do desafio à competência", das trilhas e do uso de IA. Em "Seu ritmo, sem ranking individual", o aviso fica só no item das entregas atrasadas; a falta de ranking individual e as dicas sem perda de recompensa valem também na demonstração.
+- O exemplo animado usa o desafio de Back-end. O texto do caso fica em `web/src/app/demo/content/demo-home.json`; nomes, resultado, competência e item vêm de `demo-content.json`. O resultado tem a marca "Exemplo simulado".
+- A pausa é a mesma de Trilhas ("Pausar animação" / "Retomar animação"). Pausar congela a cena atual com o mesmo visual, e "Retomar animação" continua do mesmo ponto. As cenas trocam sem transição de opacidade, então a cena pausada está sempre inteira e legível. Aberta já pausada, a página mostra a primeira cena, parada. A versão em texto fica sempre disponível para a leitura de tela. Com movimento reduzido, nada se move, o exemplo aparece completo em texto e o botão some. As outras seções animam no máximo uma vez, só em posição e escala, e o conteúdo aparece sem depender da animação.
+- Nada é gravado no navegador, e a página não carrega recurso externo.
+- Nenhuma decisão do piloto muda.
+
 ## Exceção limitada (Decidido)
 - Podem ficar neste repositório público somente os cinco desafios fictícios da demonstração, com as respostas de exemplo e os retornos simulados, mesmo que revelem o que seria uma boa resposta.
 - Ficam numa única pasta, identificada como conteúdo de demonstração: `web/src/app/demo/content/`. Tudo que tiver texto de desafio da demonstração fica somente nela.
@@ -61,6 +72,7 @@ Decisões do dono do produto de 29/11/2026, registradas na T-19. Substituem, só
 - T-17: escolha de tema (Padrão, Noturno e Alto contraste) na tela Tema e grupo "Configurações" no menu. Revisão normal.
 - T-18: editor de avatar conforme o protótipo, com os itens conquistados, no grupo "Configurações". Revisão normal.
 - T-19: tela do desafio conforme o protótipo, com painel de dicas e trilha de progresso, e Perfil no grupo "Configurações". Revisão reforçada.
+- T-25: página inicial pública, antes da entrada. Revisão reforçada.
 
 ## Veja também
-A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md), a T-18 em [tasks/T-18-demo-avatar.md](../tasks/T-18-demo-avatar.md) e a T-19 em [tasks/T-19-demo-tela-desafio.md](../tasks/T-19-demo-tela-desafio.md). A segurança do piloto está em [security.md](security.md).
+A T-15 está em [tasks/T-15-demo-papeis-perfil.md](../tasks/T-15-demo-papeis-perfil.md), a T-17 em [tasks/T-17-demo-temas.md](../tasks/T-17-demo-temas.md), a T-18 em [tasks/T-18-demo-avatar.md](../tasks/T-18-demo-avatar.md) a T-19 em [tasks/T-19-demo-tela-desafio.md](../tasks/T-19-demo-tela-desafio.md) e a T-25 em [tasks/T-25-demo-pagina-inicial.md](../tasks/T-25-demo-pagina-inicial.md). A segurança do piloto está em [security.md](security.md).

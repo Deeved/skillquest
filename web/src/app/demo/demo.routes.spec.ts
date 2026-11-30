@@ -24,10 +24,19 @@ describe('Rotas da demonstração', () => {
     '/tema',
     '/avatar',
     `/desafio/${rawContent.challenges[0].id}`,
-    '/',
   ])('sem entrada, %s leva a /entrar', async (url) => {
     await harness.navigateByUrl(url);
     expect(router.url).toBe('/entrar');
+  });
+
+  it('a página inicial é pública e tem título próprio, com ou sem entrada', async () => {
+    await harness.navigateByUrl('/');
+    expect(router.url).toBe('/');
+    expect(document.title).toBe('Página inicial · SkillQuest (demonstração)');
+    expect(harness.routeNativeElement?.querySelector('.home-page')).not.toBeNull();
+    state.signIn();
+    await harness.navigateByUrl('/');
+    expect(router.url).toBe('/');
   });
 
   it('a tela de entrada também usa o tema escolhido', async () => {
@@ -37,12 +46,12 @@ describe('Rotas da demonstração', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('night');
   });
 
-  it('endereço desconhecido leva à entrada ou ao painel', async () => {
+  it('endereço desconhecido leva à página inicial, com ou sem entrada', async () => {
     await harness.navigateByUrl('/qualquer-coisa');
-    expect(router.url).toBe('/entrar');
+    expect(router.url).toBe('/');
     state.signIn();
-    await harness.navigateByUrl('/qualquer-coisa');
-    expect(router.url).toBe('/meu-trabalho');
+    await harness.navigateByUrl('/qualquer-coisa/mais');
+    expect(router.url).toBe('/');
   });
 
   it('com entrada, abre as telas', async () => {

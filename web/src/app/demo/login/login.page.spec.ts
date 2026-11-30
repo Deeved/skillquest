@@ -42,6 +42,19 @@ describe('LoginPage', () => {
     expect(JSON.stringify(Object.values(state))).not.toContain('senha-ficticia-teste');
   });
 
+  it('"Voltar à página inicial" leva a / pelo roteador, sem perder o estado em memória', async () => {
+    const state = TestBed.inject(DemoStateService);
+    state.setTheme('night');
+    const link = Array.from(page.querySelectorAll('a')).find(
+      (a) => a.textContent?.trim() === 'Voltar à página inicial',
+    );
+    expect(link?.getAttribute('href')).toBe('/');
+    link!.click();
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(state.theme()).toBe('night');
+  });
+
   it('entra mesmo com os campos vazios', async () => {
     (page.querySelector('#login-email') as HTMLInputElement).value = '';
     (page.querySelector('button[type="submit"]') as HTMLButtonElement).click();
