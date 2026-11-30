@@ -25,11 +25,12 @@ describe('DemoLayout', () => {
     const items = Array.from(nav().querySelectorAll('a, button')).map((el) =>
       el.textContent?.trim(),
     );
+    // T-19: Perfil passou para o grupo Configurações, antes de Avatar e Tema.
     expect(items).toEqual([
       'Meu trabalho',
       'Trilhas',
-      'Perfil',
       'Configurações',
+      'Perfil',
       'Avatar',
       'Tema',
       'Sair',
@@ -55,15 +56,50 @@ describe('DemoLayout', () => {
       )!;
     const group = () => nav().querySelector('#menu-configuracoes') as HTMLElement;
     const links = () => Array.from(group().querySelectorAll('a'));
-    const avatarLink = () => links()[0];
-    const themeLink = () => links()[1];
+    // T-19: Perfil é o primeiro link do grupo; Avatar e Tema passam a ser o segundo e o terceiro.
+    const profileLink = () => links()[0];
+    const avatarLink = () => links()[1];
+    const themeLink = () => links()[2];
 
-    it('contém Avatar e depois Tema', () => {
+    it('contém Perfil, Avatar e Tema, nessa ordem', () => {
       expect(links().map((a) => [a.textContent?.trim(), a.getAttribute('href')])).toEqual([
+        ['Perfil', '/perfil'],
         ['Avatar', '/avatar'],
         ['Tema', '/tema'],
       ]);
-      expect(avatarLink().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      links().forEach((a) =>
+        expect(a.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true'),
+      );
+    });
+
+    it('fica aberto e marca Perfil quando a tela atual é a do perfil', async () => {
+      await harness.navigateByUrl('/perfil');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+      expect(nav().querySelector('[aria-current="page"]')).toBe(profileLink());
+    });
+
+    it('abre já na primeira carga quando a entrada é pela tela do perfil', async () => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter(demoRoutes)] });
+      TestBed.inject(DemoStateService).signIn();
+      harness = await RouterTestingHarness.create('/perfil');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(group().hidden).toBe(false);
+      expect(nav().querySelector('[aria-current="page"]')).toBe(profileLink());
+    });
+
+    it('fora do grupo, Perfil fica no grupo fechado; aberto o grupo, o link leva ao perfil', async () => {
+      await harness.navigateByUrl('/trilhas');
+      expect(group().hidden).toBe(true);
+      expect(profileLink().closest('[hidden]')).toBe(group());
+      toggle().click();
+      await harness.fixture.whenStable();
+      profileLink().click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/perfil');
+      expect(group().hidden).toBe(false);
+      expect(profileLink().getAttribute('aria-current')).toBe('page');
     });
 
     it('fica aberto e marca Avatar quando a tela atual é a do avatar', async () => {
@@ -127,7 +163,8 @@ describe('DemoLayout', () => {
       toggle().click();
       await harness.fixture.whenStable();
       expect(group().hidden).toBe(true);
-      await harness.navigateByUrl('/perfil');
+      // T-19: /perfil agora é do grupo; a tela fora dele usada aqui passa a ser Meu trabalho.
+      await harness.navigateByUrl('/meu-trabalho');
       expect(group().hidden).toBe(true);
       await harness.navigateByUrl('/tema');
       expect(group().hidden).toBe(false);

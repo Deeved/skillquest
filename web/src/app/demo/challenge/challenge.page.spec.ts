@@ -1,6 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { DemoAvatarDrawing } from '../avatar/demo-avatar';
 import rawContent from '../content/demo-content.json';
 import { DemoStateService } from '../demo-state.service';
 import { demoRoutes } from '../demo.routes';
@@ -513,6 +515,310 @@ describe('ChallengePage', () => {
       await harness.navigateByUrl('/desafio/nao-existe');
       expect(text()).toContain('Desafio não encontrado');
       expect(page().querySelector('.page-body a')?.getAttribute('href')).toBe('/meu-trabalho');
+    });
+  });
+
+  // T-19: layout conforme referencia/B-Desafio. O comportamento é o mesmo; aqui só o novo.
+  describe('cabeçalho e colunas', () => {
+    it('mostra o caminho Meu trabalho / papel, com a ilustração fora da leitura de tela', () => {
+      const hero = page().querySelector('header.challenge-hero')!;
+      const crumb = hero.querySelector('.crumb')!;
+      expect(crumb.textContent?.replace(/\s+/g, ' ').trim()).toBe(`Meu trabalho / ${c.role}`);
+      expect(crumb.querySelector('a')?.getAttribute('href')).toBe('/meu-trabalho');
+      expect(hero.querySelector('h2')?.textContent?.trim()).toBe(c.title);
+      expect(hero.querySelector('.challenge-hero-art')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('o aviso de dados fictícios vem logo depois do cabeçalho, antes do material', () => {
+      const warn = page().querySelector('.warn')!;
+      const material = page().querySelector('.material-col')!;
+      expect(warn.textContent).toContain('Use apenas dados fictícios');
+      const follows = (a: Element, b: Element) =>
+        !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(follows(page().querySelector('header.challenge-hero')!, warn)).toBe(true);
+      expect(follows(warn, material)).toBe(true);
+    });
+
+    it('lê o material antes da resposta', () => {
+      const material = page().querySelector('.material-col')!;
+      const answer = page().querySelector('.answer-col')!;
+      expect(material.parentElement).toBe(answer.parentElement);
+      expect(
+        material.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(answer.getAttribute('aria-labelledby')).toBe('etapa-titulo');
+    });
+
+    it('as abas do material seguem com aria-pressed e ícones decorativos', async () => {
+      const tabs = Array.from(page().querySelectorAll<HTMLButtonElement>('.material-tab'));
+      expect(tabs.map((t) => t.textContent?.trim())).toEqual([
+        'Pedido e cenário',
+        'Solução da IA',
+        'Evidências',
+      ]);
+      expect(tabs.map((t) => t.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+      tabs.forEach((t) => expect(t.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true'));
+      await click('Evidências');
+      const items = Array.from(page().querySelectorAll('.evidence-list li'));
+      expect(items).toHaveLength(c.evidence.length);
+      items.forEach((li, i) => {
+        expect(li.textContent).toContain(`Evidência ${i + 1}`);
+        expect(li.textContent).toContain(c.evidence[i]);
+        expect(li.querySelector('.evidence-icon')?.getAttribute('aria-hidden')).toBe('true');
+      });
+    });
+
+    it.each(rawContent.challenges.map((x) => x.id))(
+      'o quadro "O que será observado" é igual no desafio %s, em cada etapa',
+      async (id) => {
+        await harness.navigateByUrl(`/desafio/${id}`);
+        for (let n = 1; n <= 4; n++) {
+          state.goToStep(id, n);
+          await stable();
+          const box = page().querySelector('.observed')!;
+          expect(box.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+            `O que será observado: ${rawContent.steps[n - 1].guide}`,
+          );
+          expect(box.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+        }
+      },
+    );
+
+    it('cada etapa tem ícone decorativo, título e subtítulo', async () => {
+      await goStep(2);
+      const head = page().querySelector('.step-head')!;
+      expect(head.querySelector('.step-icon')?.getAttribute('aria-hidden')).toBe('true');
+      expect(head.querySelector('h3')?.id).toBe('etapa-titulo');
+      expect(head.querySelector('p')?.textContent).toContain('Um risco já permite avançar');
+    });
+
+    it('as opções em cartões mantêm rádio e caixa de marcar, com o nome acessível do texto', async () => {
+      await goStep(3);
+      const tiles = Array.from(page().querySelectorAll('label.option-tile'));
+      expect(tiles).toHaveLength(rawContent.decisions.length);
+      tiles.forEach((tile, i) => {
+        const input = tile.querySelector('input')!;
+        expect(input.type).toBe('radio');
+        expect(input.name).toBe('choice');
+        expect(input.hasAttribute('hidden')).toBe(false);
+        expect(tile.textContent?.trim()).toBe(rawContent.decisions[i].label);
+        tile
+          .querySelectorAll('.tile-icon, .tile-check')
+          .forEach((el) => expect(el.getAttribute('aria-hidden')).toBe('true'));
+      });
+      await pick(decisionLabel(rawContent.decisions[0].id));
+      expect(page().querySelector<HTMLInputElement>('input[name="choice"]:checked')?.value).toBe(
+        rawContent.decisions[0].id,
+      );
+
+      await goStep(4);
+      const cards = Array.from(page().querySelectorAll('label.option-card'));
+      expect(cards).toHaveLength(c.checks.length);
+      cards.forEach((card) => expect(card.querySelector('input')?.type).toBe('checkbox'));
+    });
+
+    it('mantém os rótulos dos botões e não tem "Salvar rascunho"', async () => {
+      await goStep(2);
+      expect(button('Etapa anterior')).toBeTruthy();
+      expect(button('Próxima etapa')).toBeTruthy();
+      await goStep(4);
+      expect(button('Salvar primeira decisão')).toBeTruthy();
+      expect(text()).not.toContain('Salvar rascunho');
+      expect(text()).not.toContain('Enviar para revisão');
+      page()
+        .querySelectorAll('.step-nav svg')
+        .forEach((svg) => expect(svg.getAttribute('aria-hidden')).toBe('true'));
+    });
+  });
+
+  describe('painel de dicas', () => {
+    const helpButton = () => page().querySelector<HTMLButtonElement>('#botao-dicas')!;
+    const panel = () => page().querySelector<HTMLElement>('#painel-ajuda')!;
+    const openHelp = async () => {
+      helpButton().click();
+      await stable();
+    };
+    const pressEscape = async (target: Element) => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      await stable();
+    };
+
+    it('o botão "Dicas (n de 3)" controla o painel, que começa fechado e oculto', () => {
+      expect(helpButton().textContent?.trim()).toBe(`Dicas (0 de ${c.hints.length})`);
+      expect(helpButton().getAttribute('aria-expanded')).toBe('false');
+      expect(helpButton().getAttribute('aria-controls')).toBe('painel-ajuda');
+      expect(helpButton().querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      expect(panel().hidden).toBe(true);
+    });
+
+    it('fica logo depois do cabeçalho e antes do conteúdo, sem ser modal', () => {
+      const hero = page().querySelector('header.challenge-hero')!;
+      expect(hero.nextElementSibling).toBe(panel());
+      expect(panel().tagName).toBe('ASIDE');
+      expect(panel().getAttribute('aria-modal')).toBeNull();
+      expect(panel().getAttribute('role')).toBeNull();
+    });
+
+    it('ao abrir, o foco vai para o painel; "Fechar ajuda" fecha e devolve o foco ao botão', async () => {
+      await openHelp();
+      expect(helpButton().getAttribute('aria-expanded')).toBe('true');
+      expect(panel().hidden).toBe(false);
+      expect(document.activeElement?.id).toBe('ajuda-titulo');
+      expect(panel().contains(document.activeElement)).toBe(true);
+      expect(panel().getAttribute('aria-labelledby')).toBe('ajuda-titulo');
+
+      await click('Fechar ajuda');
+      expect(panel().hidden).toBe(true);
+      expect(helpButton().getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(helpButton());
+    });
+
+    it('o botão também fecha o painel aberto', async () => {
+      await openHelp();
+      await openHelp();
+      expect(panel().hidden).toBe(true);
+      expect(document.activeElement).toBe(helpButton());
+    });
+
+    it('Esc com o foco dentro do painel fecha e devolve o foco; fora dele, não faz nada', async () => {
+      await openHelp();
+      await pressEscape(page().querySelector('#f-invest')!);
+      expect(panel().hidden).toBe(false);
+
+      await pressEscape(document.activeElement!);
+      expect(panel().hidden).toBe(true);
+      expect(document.activeElement).toBe(helpButton());
+    });
+
+    it('só tem dicas: sem assistente e sem abas', async () => {
+      await openHelp();
+      expect(panel().textContent).not.toContain('Assistente');
+      expect(panel().querySelector('[role="group"], [role="tablist"], textarea')).toBeNull();
+      expect(panel().textContent).toContain(
+        `0 de ${c.hints.length} abertas. Pedir dica não reduz a recompensa.`,
+      );
+    });
+
+    it('libera as dicas no painel e atualiza o contador; depois da última, o foco vai ao título', async () => {
+      await openHelp();
+      await click(`Ver dica 1 de ${c.hints.length}`);
+      expect(panel().querySelector('.hint-list')?.textContent).toContain(`Dica 1. ${c.hints[0]}`);
+      expect(helpButton().textContent?.trim()).toBe(`Dicas (1 de ${c.hints.length})`);
+      await click(`Ver dica 2 de ${c.hints.length}`);
+      await click(`Ver dica 3 de ${c.hints.length}`);
+      expect(panel().querySelectorAll('.hint-list li')).toHaveLength(3);
+      expect(document.activeElement?.id).toBe('ajuda-titulo');
+      expect(panel().textContent).toContain('3 de 3 abertas.');
+    });
+
+    it('as dicas fora do painel saíram da tela', () => {
+      expect(page().querySelector('.hints')).toBeNull();
+      expect(page().querySelectorAll('.hint-list')).toHaveLength(1);
+      expect(page().querySelector('.hint-list')?.closest('#painel-ajuda')).toBe(panel());
+    });
+
+    it('as dicas abertas ficam guardadas por desafio, e trocar de desafio fecha o painel', async () => {
+      const other = otherIds[0];
+      await openHelp();
+      await click('Ver dica 1 de 3');
+      await harness.navigateByUrl(`/desafio/${other}`);
+      expect(panel().hidden).toBe(true);
+      expect(helpButton().getAttribute('aria-expanded')).toBe('false');
+      expect(helpButton().textContent?.trim()).toBe('Dicas (0 de 3)');
+      await harness.navigateByUrl(`/desafio/${readyId}`);
+      expect(helpButton().textContent?.trim()).toBe('Dicas (1 de 3)');
+      expect(panel().textContent).toContain(c.hints[0]);
+    });
+
+    it('sair da tela fecha o painel', async () => {
+      await openHelp();
+      await harness.navigateByUrl('/trilhas');
+      await harness.navigateByUrl(`/desafio/${readyId}`);
+      expect(panel().hidden).toBe(true);
+    });
+
+    it('só aparece na fase de resposta: ao enviar, o painel fecha e o botão sai', async () => {
+      await fill('complete');
+      await saveFirstDecision();
+      await openHelp();
+      await click('Enviar');
+      expect(progress().phase).toBe('result');
+      expect(page().querySelector('#botao-dicas')).toBeNull();
+      expect(page().querySelector('#painel-ajuda')).toBeNull();
+    });
+  });
+
+  describe('trilha de progresso', () => {
+    const name = (n: number) => stepButton(n).textContent?.replace(/\s+/g, ' ').trim();
+    const trail = () => page().querySelector('nav.trail')!;
+
+    it('continua com os nomes "N. Nome", e a etapa 5 fechada até salvar', () => {
+      expect([1, 2, 3, 4].map(name)).toEqual(
+        rawContent.steps.slice(0, 4).map((s, i) => `${i + 1}. ${s.name}`),
+      );
+      expect(name(5)).toBe(`5. ${rawContent.steps[4].name} (fechada)`);
+      expect(stepButton(5).disabled).toBe(true);
+      expect(stepButton(1).getAttribute('aria-current')).toBe('step');
+      expect(page().querySelectorAll('[aria-current="step"]')).toHaveLength(1);
+      expect(stepButton(5).querySelector('.trail-node path')?.getAttribute('d')).toContain(
+        'M6 11h12v9H6z',
+      );
+      expect(trail().querySelectorAll('.trail-check')).toHaveLength(0);
+    });
+
+    it('depois de salvar, 1 a 4 ficam "(salva)" com marca, e o portão abre sem cadeado', async () => {
+      await fill('complete');
+      await saveFirstDecision();
+      expect([1, 2, 3, 4].map(name)).toEqual(
+        rawContent.steps.slice(0, 4).map((s, i) => `${i + 1}. ${s.name} (salva)`),
+      );
+      expect(name(5)).toBe(`5. ${rawContent.steps[4].name}`);
+      expect(stepButton(5).disabled).toBe(false);
+      expect(stepButton(5).classList).toContain('open');
+      expect(stepButton(5).getAttribute('aria-current')).toBe('step');
+      expect(stepButton(5).querySelector('.trail-node path')?.getAttribute('d')).not.toContain(
+        'M6 11h12v9H6z',
+      );
+      expect(trail().querySelectorAll('.trail-check')).toHaveLength(4);
+      [1, 2, 3, 4].forEach((n) =>
+        expect(stepButton(n).querySelector('.trail-check')).not.toBeNull(),
+      );
+    });
+
+    it('navega pelos botões da trilha, que marcam a etapa atual', async () => {
+      await goStep(3);
+      expect(progress().step).toBe(3);
+      expect(stepButton(3).getAttribute('aria-current')).toBe('step');
+      expect(stepButton(1).getAttribute('aria-current')).toBeNull();
+      expect(document.activeElement?.id).toBe('etapa-titulo');
+      stepButton(5).click();
+      await stable();
+      expect(progress().step).toBe(3);
+    });
+
+    it('ícones, linha e avatar ficam fora da leitura de tela', () => {
+      trail()
+        .querySelectorAll('svg')
+        .forEach((svg) => expect(svg.closest('[aria-hidden="true"]')).not.toBeNull());
+      expect(trail().querySelector('.trail-line')?.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('o avatar salvo fica só sobre a etapa atual e acompanha a troca de etapa', async () => {
+      expect(state.saveAvatar({ ...state.avatar(), kind: 'robot' })).toBe('saved');
+      await stable();
+      const avatars = () => Array.from(trail().querySelectorAll('.trail-avatar'));
+      expect(avatars()).toHaveLength(1);
+      expect(avatars()[0].closest('button')).toBe(stepButton(1));
+      expect(avatars()[0].getAttribute('aria-hidden')).toBe('true');
+      const drawing = harness.fixture.debugElement.query(By.directive(DemoAvatarDrawing));
+      expect(drawing.componentInstance.avatar()).toEqual(state.avatar());
+      expect(drawing.nativeElement.closest('[aria-hidden="true"]')).not.toBeNull();
+
+      await goStep(2);
+      expect(avatars()).toHaveLength(1);
+      expect(avatars()[0].closest('button')).toBe(stepButton(2));
+      // O nome da etapa continua sem o nome do avatar.
+      expect(name(2)).toBe(`2. ${rawContent.steps[1].name}`);
     });
   });
 });
